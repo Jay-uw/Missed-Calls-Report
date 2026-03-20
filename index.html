@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Missed Calls Report — Solano Immigration Law Firm</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --red:#9B1C1C;--red2:#C0392B;--red3:#e74c3c;
+  --red-pale:#fdf2f2;--red-border:rgba(155,28,28,0.16);
+  --white:#ffffff;--gray-light:#f2f2f2;--gray:#888;
+  --text:#1a1a1a;--muted:#666;--shadow:rgba(155,28,28,0.13);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);overflow-x:hidden;}
+#bgc{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+/* HEADER */
+header{position:fixed;top:0;left:0;right:0;z-index:300;background:rgba(255,255,255,0.96);border-bottom:1px solid var(--red-border);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between;padding:12px 48px;box-shadow:0 2px 20px rgba(155,28,28,0.07);}
+.logo-area{display:flex;align-items:center;gap:14px;}
+.logo-area img{height:44px;object-fit:contain;}
+.logo-fallback{display:none;width:44px;height:44px;border:2px solid var(--red);border-radius:5px;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--red);}
+.int-badge{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:3px;padding:4px 12px;}
+
+/* HERO */
+.hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:110px 40px 60px;text-align:center;}
+.eyebrow{font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--red);margin-bottom:22px;opacity:0;animation:fu .7s .1s ease forwards;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(46px,7.5vw,90px);font-weight:700;line-height:1.02;color:var(--text);opacity:0;animation:fu .8s .25s ease forwards;}
+.hero h1 em{font-style:italic;color:var(--red);}
+.hero-desc{margin-top:22px;font-size:16px;font-weight:300;color:var(--muted);max-width:480px;line-height:1.75;opacity:0;animation:fu .8s .45s ease forwards;}
+.hero-rule{width:56px;height:2.5px;background:var(--red);margin:32px auto 0;opacity:0;animation:fu .8s .6s ease forwards;}
+@keyframes fu{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+.stats{display:flex;gap:52px;margin-top:56px;justify-content:center;flex-wrap:wrap;opacity:0;animation:fu .8s .78s ease forwards;}
+.stat{text-align:center;}
+.stat-n{font-family:'Playfair Display',serif;font-size:46px;font-weight:700;color:var(--red);line-height:1;}
+.stat-l{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gray);margin-top:6px;}
+.scue{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;opacity:0;animation:fu .8s 1.3s ease forwards;}
+.scue span{font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--gray);}
+.sarr{width:22px;height:22px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg);animation:bv 1.5s infinite;}
+@keyframes bv{0%,100%{transform:rotate(45deg) translateY(0);}50%{transform:rotate(45deg) translateY(6px);}}
+
+/* DIVIDER */
+.divider{position:relative;z-index:2;background:var(--red);padding:30px 48px;display:flex;align-items:center;justify-content:space-between;}
+.div-t{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;color:white;}
+.div-s{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-top:4px;}
+.div-btn{cursor:pointer;transition:transform .25s,background .2s;border-radius:8px;padding:4px;background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.3);}
+.div-btn:hover{background:rgba(255,255,255,0.22);transform:scale(1.1);}
+.div-btn svg{display:block;transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+.div-btn.open svg{transform:rotate(45deg);}
+
+/* FORM */
+.form-sec{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:0 48px;max-height:0;overflow:hidden;transition:max-height .6s cubic-bezier(.22,1,.36,1),padding .6s cubic-bezier(.22,1,.36,1);}
+.form-sec.open{max-height:700px;padding:80px 48px;}
+.icard{background:white;border:1.5px solid var(--red-border);border-radius:16px;padding:42px 46px;box-shadow:0 10px 50px var(--shadow);opacity:0;transform:perspective(1100px) rotateX(28deg) translateY(70px) scale(0.92);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1);}
+.icard.revealed{opacity:1;transform:perspective(1100px) rotateX(0deg) translateY(0) scale(1);}
+.card-title{font-family:'Playfair Display',serif;font-size:28px;color:var(--text);margin-bottom:8px;}
+.card-title em{font-style:italic;color:var(--red);}
+.card-sub{font-size:13px;color:var(--muted);margin-bottom:36px;}
+.frow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;}
+@media(max-width:640px){.frow{grid-template-columns:1fr;}}
+.fg label{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:500;}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--gray-light);border:1.5px solid transparent;border-radius:8px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s,background .2s;appearance:none;}
+.fg textarea{min-height:60px;resize:vertical;}
+.fg input[type=number]{-moz-appearance:textfield;}
+.fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239B1C1C' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--red);background:white;box-shadow:0 0 0 4px rgba(155,28,28,.1);}
+.custom-inp{display:none;margin-top:10px;}
+.custom-inp.show{display:block;}
+.go-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:fit-content;min-width:280px;margin:32px auto 0;padding:17px 36px;background:var(--red);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 6px 24px rgba(155,28,28,.32);}
+.go-btn:hover{background:var(--red2);transform:translateY(-2px);}
+.go-btn .arr{transition:transform .25s;}
+.go-btn:hover .arr{transform:translateX(5px);}
+
+/* REPORT AREA */
+#rp-area{display:none;position:relative;z-index:2;max-width:960px;margin:0 auto;padding:0 48px 60px;}
+.a-banner{background:var(--red-pale);border:1.5px solid var(--red-border);border-radius:12px;padding:18px 26px;margin-bottom:32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.a-dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex-shrink:0;animation:pu 2s infinite;}
+@keyframes pu{0%,100%{box-shadow:0 0 0 0 rgba(155,28,28,.4);}50%{box-shadow:0 0 0 8px rgba(155,28,28,0);}}
+.a-txt{font-size:13.5px;color:var(--text);flex:1;}
+.a-txt strong{color:var(--red);}
+.new-rpt-btn{margin-left:auto;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:9px 18px;background:var(--red);color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .15s;box-shadow:0 4px 16px rgba(155,28,28,.3);white-space:nowrap;}
+.new-rpt-btn:hover{background:var(--red2);transform:translateY(-1px);}
+
+/* ── RECEPTIONIST CARDS ── */
+.rec-card{background:white;border:1.5px solid var(--red-border);border-radius:14px;margin-bottom:18px;overflow:hidden;box-shadow:0 4px 20px rgba(155,28,28,.06);opacity:0;transform:perspective(900px) rotateY(22deg) translateX(70px) scale(0.97);transition:opacity .5s ease,transform .5s ease,box-shadow .25s;}
+.rec-card:nth-child(even){transform:perspective(900px) rotateY(-22deg) translateX(-70px) scale(0.97);}
+.rec-card.revealed{opacity:1 !important;transform:perspective(900px) rotateY(0) translateX(0) scale(1) !important;}
+.rec-card:hover{box-shadow:0 8px 36px rgba(155,28,28,.14);}
+.rec-card-head{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid var(--red-border);}
+.rec-num{width:30px;height:30px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0;}
+.rec-name-lbl{flex:1;font-size:13px;font-weight:600;color:var(--text);}
+.rec-remove{background:none;border:1px solid rgba(155,28,28,.2);color:var(--red);border-radius:6px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;transition:background .15s,color .15s;}
+.rec-remove:hover{background:var(--red);color:white;}
+.rec-card-body{padding:24px 28px;}
+.rec-top-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:24px;}
+@media(max-width:700px){.rec-top-grid{grid-template-columns:1fr;}}
+
+/* ── BREAKDOWN SECTION ── */
+.breakdown-section{display:none;margin-bottom:24px;}
+.breakdown-section.active{display:block;}
+.breakdown-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--red-border);}
+.breakdown-header-icon{width:28px;height:28px;border-radius:6px;background:var(--red-pale);border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;}
+.breakdown-title{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);font-weight:600;}
+.bd-row{background:var(--gray-light);border:1.5px solid transparent;border-radius:10px;padding:16px 18px;margin-bottom:10px;transition:border-color .2s,background .2s;}
+.bd-row:hover{border-color:var(--red-border);background:#fafafa;}
+.bd-row-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.bd-call-badge{width:24px;height:24px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0;}
+.bd-call-label{font-size:11.5px;font-weight:600;color:var(--text);letter-spacing:.04em;}
+.bd-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px;}
+@media(max-width:600px){.bd-fields{grid-template-columns:1fr;}}
+.bd-fields label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px;font-weight:500;}
+.bd-fields input,.bd-fields textarea{width:100%;background:white;border:1.5px solid rgba(155,28,28,.14);border-radius:7px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;}
+.bd-fields textarea{min-height:52px;resize:vertical;}
+.bd-fields input:focus,.bd-fields textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(155,28,28,.08);}
+
+/* mini screenshot in breakdown row */
+.bd-ss-area{margin-top:8px;}
+.bd-ss-area label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;font-weight:500;}
+.bd-ss-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.bd-ss-add{display:flex;align-items:center;gap:6px;padding:7px 14px;background:white;border:1.5px dashed rgba(155,28,28,.3);border-radius:8px;color:var(--red);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s;position:relative;overflow:hidden;}
+.bd-ss-add:hover{background:var(--red-pale);border-color:var(--red);}
+.bd-ss-add input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.bd-ss-thumb{position:relative;width:60px;height:40px;border-radius:6px;overflow:hidden;border:1.5px solid var(--red-border);}
+.bd-ss-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.bd-ss-rm{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:white;border:none;border-radius:50%;width:16px;height:16px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+.bd-ss-rm:hover{background:var(--red);}
+
+/* section dividers inside rec card */
+.card-divider{height:1px;background:var(--red-border);margin:22px 0;}
+.field-section-label{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:12px;}
+
+/* general notes/reason inside rec card */
+.rec-footer-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:4px;}
+@media(max-width:640px){.rec-footer-fields{grid-template-columns:1fr;}}
+.nw label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gray);display:block;margin-bottom:7px;}
+.nw textarea{width:100%;background:var(--gray-light);border:1.5px solid transparent;border-radius:8px;padding:12px 14px;min-height:68px;resize:vertical;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;}
+.nw textarea:focus{border-color:var(--red);background:white;box-shadow:0 0 0 4px rgba(155,28,28,.08);}
+
+/* BREAKDOWN MODE SELECTOR */
+.bd-mode-bar{display:none;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 16px;background:var(--red-pale);border:1.5px solid var(--red-border);border-radius:10px;margin-bottom:16px;}
+.bd-mode-bar.visible{display:flex;}
+.bd-mode-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap;}
+.bd-mode-opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;flex:1;}
+.bd-mode-opt{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;}
+.bd-mode-opt input[type=checkbox]{appearance:none;width:17px;height:17px;flex-shrink:0;border:1.5px solid rgba(155,28,28,.35);border-radius:4px;cursor:pointer;position:relative;transition:background .15s,border-color .15s;}
+.bd-mode-opt input:checked{background:var(--red);border-color:var(--red);}
+.bd-mode-opt input:checked::after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid white;border-top:none;border-left:none;transform:rotate(45deg);}
+.bd-mode-opt span{font-size:13px;font-weight:500;color:var(--text);}
+.bd-percall-count{display:none;align-items:center;gap:8px;margin-left:4px;}
+.bd-percall-count.show{display:flex;}
+.bd-percall-count label{font-size:11px;color:var(--muted);white-space:nowrap;}
+.bd-percall-count input{width:60px;padding:5px 8px;border:1.5px solid rgba(155,28,28,.25);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:white;outline:none;text-align:center;transition:border-color .2s;}
+.bd-percall-count input:focus{border-color:var(--red);}
+
+/* TEAM DETAIL CARD */
+.team-card{background:white;border:2px solid var(--red);border-radius:14px;margin-bottom:28px;overflow:hidden;box-shadow:0 6px 28px rgba(155,28,28,.12);}
+.team-card-head{display:flex;align-items:center;gap:14px;padding:16px 24px;background:var(--red);}
+.team-card-head svg{flex-shrink:0;}
+.team-card-title{font-size:13px;font-weight:700;color:white;letter-spacing:.06em;text-transform:uppercase;}
+.team-card-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:2px;}
+.team-card-body{padding:24px 28px;}
+.team-top-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+
+/* ADD ROW BTN */
+.add-row-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;background:transparent;border:2px dashed var(--red-border);border-radius:12px;color:var(--red);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s;margin-bottom:32px;letter-spacing:.05em;}
+.add-row-btn:hover{background:var(--red-pale);border-color:rgba(155,28,28,.4);}
+
+/* GLOBAL SCREENSHOT SECTION */
+.ss-section{background:white;border:1.5px solid var(--red-border);border-radius:14px;padding:28px 28px 24px;margin-bottom:40px;box-shadow:0 4px 20px rgba(155,28,28,.06);}
+.ss-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:6px;}
+.ss-title em{font-style:italic;color:var(--red);}
+.ss-sub{font-size:12.5px;color:var(--muted);margin-bottom:22px;}
+.drop-zone{border:2px dashed var(--red-border);border-radius:12px;padding:36px 24px;text-align:center;cursor:pointer;transition:background .2s,border-color .2s;position:relative;background:var(--gray-light);}
+.drop-zone.dragover{background:var(--red-pale);border-color:var(--red);}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.drop-zone p{font-size:13px;color:var(--muted);line-height:1.7;}
+.drop-zone p strong{color:var(--red);}
+.drop-zone span{font-size:11px;color:#aaa;display:block;margin-top:6px;letter-spacing:.1em;text-transform:uppercase;}
+.ss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:20px;}
+.ss-thumb{position:relative;border-radius:10px;overflow:hidden;border:1.5px solid var(--red-border);background:#f5f5f5;aspect-ratio:16/10;}
+.ss-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.ss-thumb-num{position:absolute;top:6px;left:6px;background:var(--red);color:white;font-size:10px;font-weight:700;border-radius:4px;padding:2px 6px;}
+.ss-thumb-rm{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);color:white;border:none;border-radius:50%;width:22px;height:22px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.ss-thumb-rm:hover{background:var(--red);}
+
+/* DOWNLOAD */
+#dl-area{display:none;position:relative;z-index:2;max-width:960px;margin:0 auto;padding:0 48px 80px;}
+.dl-header{text-align:center;margin-bottom:40px;}
+.dl-header h2{font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:var(--text);}
+.dl-header h2 em{font-style:italic;color:var(--red);}
+.dl-header p{font-size:13px;color:var(--muted);margin-top:10px;}
+.dl-rule{width:48px;height:2px;background:var(--red);margin:16px auto 0;}
+.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.dl-grid .dl-card:last-child:nth-child(odd){grid-column:1/-1;}
+@media(max-width:600px){.dl-grid{grid-template-columns:1fr;}}
+.dl-card{position:relative;background:white;border:1.5px solid var(--red-border);border-radius:14px;padding:28px 28px 24px;cursor:pointer;box-shadow:0 4px 20px rgba(155,28,28,.07);transform-style:preserve-3d;transition:box-shadow .25s,border-color .25s;overflow:hidden;}
+.dl-card::before{content:'';position:absolute;inset:0;border-radius:13px;background:linear-gradient(135deg,rgba(155,28,28,.04),transparent);opacity:0;transition:opacity .3s;}
+.dl-card:hover::before{opacity:1;}
+.dl-card:hover{box-shadow:0 14px 48px rgba(155,28,28,.2);border-color:rgba(155,28,28,.4);}
+.dl-card:active{transform:perspective(800px) scale(0.98)!important;}
+.dl-card-inner{display:flex;align-items:flex-start;gap:18px;position:relative;z-index:1;}
+.dl-icon{width:48px;height:48px;border-radius:10px;background:var(--red-pale);border:1.5px solid var(--red-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s,transform .2s;}
+.dl-card:hover .dl-icon{background:var(--red);transform:rotate(-4deg) scale(1.08);}
+.dl-icon svg{transition:stroke .2s;}
+.dl-card:hover .dl-icon svg{stroke:white;}
+.dl-info{flex:1;}
+.dl-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;transition:color .2s;}
+.dl-card:hover .dl-name{color:var(--red);}
+.dl-desc{font-size:12.5px;font-weight:300;color:var(--muted);line-height:1.55;}
+.dl-tag{display:inline-block;margin-top:10px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);border:1px solid var(--red-border);border-radius:20px;padding:3px 10px;transition:background .2s,color .2s;}
+.dl-card:hover .dl-tag{background:var(--red);color:white;}
+.ripple{position:absolute;border-radius:50%;background:rgba(155,28,28,.18);transform:scale(0);animation:rpl .6s linear;pointer-events:none;}
+@keyframes rpl{to{transform:scale(4);opacity:0;}}
+footer{position:relative;z-index:2;text-align:center;padding:28px 40px;border-top:1px solid var(--red-border);font-size:12px;color:var(--gray);background:white;}
+footer strong{color:var(--red);}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+
+<header>
+  <div class="logo-area">
+    <img src="LogoslfPNG.png" alt="Solano Immigration Law Firm" onerror="this.style.display='none';document.getElementById('lf').style.display='flex'"/>
+    <div class="logo-fallback" id="lf">SLF</div>
+  </div>
+  <div class="int-badge">Internal Use Only</div>
+</header>
+
+<section class="hero" id="hero">
+  <p class="eyebrow">Solano Immigration Law Firm &mdash; Internal Tool</p>
+  <h1>Missed Calls<br/><em>Daily Report</em></h1>
+  <p class="hero-desc">A detailed daily tracking tool to log, review, and document missed calls per agent — with per-call breakdowns and screenshot support.</p>
+  <div class="hero-rule"></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n">5</div><div class="stat-l">Receptionists</div></div>
+    <div class="stat"><div class="stat-n">Daily</div><div class="stat-l">Reporting</div></div>
+    <div class="stat"><div class="stat-n">5</div><div class="stat-l">Export Formats</div></div>
+  </div>
+  <div class="scue" onclick="document.querySelector('.divider').scrollIntoView({behavior:'smooth'})">
+    <span>Start Report</span><div class="sarr"></div>
+  </div>
+</section>
+
+<div class="divider" id="divider">
+  <div>
+    <div class="div-t">Begin Your Report</div>
+    <div class="div-s">Click the + to fill in the report details</div>
+  </div>
+  <div class="div-btn" id="divBtn" onclick="toggleFormCard()">
+    <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+      <rect x="1" y="1" width="38" height="38" rx="7" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
+      <path d="M12 20h16M20 12v16" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  </div>
+</div>
+
+<div id="fs" class="form-sec">
+  <div class="icard" id="ic">
+    <div class="card-title">Report <em>Details</em></div>
+    <p class="card-sub">Enter the date, auditor, and total team missed calls before adding individual entries.</p>
+    <div class="frow">
+      <div class="fg">
+        <label>Report Date</label>
+        <input type="date" id="rDate"/>
+      </div>
+      <div class="fg">
+        <label>Auditor</label>
+        <select id="audSel" onchange="onAudChange()">
+          <option value="">— Select Auditor —</option>
+          <option>Lizbet Flores</option>
+          <option value="__c">Add another auditor…</option>
+        </select>
+        <div class="custom-inp" id="audCW"><input type="text" id="audCust" placeholder="Type auditor name…"/></div>
+      </div>
+      <div class="fg">
+        <label>Team Missed Calls (Total)</label>
+        <input type="number" id="teamMissed" min="0" value="0" placeholder="0"/>
+      </div>
+    </div>
+    <button class="go-btn" onclick="startReport()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3 7-7M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Start Report
+      <svg class="arr" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- REPORT AREA -->
+<div id="rp-area">
+  <div class="a-banner">
+    <div class="a-dot"></div>
+    <div class="a-txt" id="bannerTxt">—</div>
+    <button class="new-rpt-btn" onclick="resetReport()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      New Report
+    </button>
+  </div>
+
+  <!-- Team Detail Card -->
+  <div class="team-card" id="teamDetailCard">
+    <div class="team-card-head">
+      <svg width="20" height="20" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <div>
+        <div class="team-card-title">Team Missed Calls — Detail</div>
+        <div class="team-card-sub">Break down each team-level missed call with time, reason, and screenshots</div>
+      </div>
+    </div>
+    <div class="team-card-body">
+      <!-- Mode bar — shown once teamCount > 0 -->
+      <div class="bd-mode-bar" id="teamModeBar">
+        <span class="bd-mode-label">Report Type</span>
+        <div class="bd-mode-opts">
+          <label class="bd-mode-opt">
+            <input type="checkbox" id="teamChkGeneral" checked onchange="onTeamModeChange()"/>
+            <span>General Breakdown</span>
+          </label>
+          <label class="bd-mode-opt">
+            <input type="checkbox" id="teamChkPerCall" onchange="onTeamModeChange()"/>
+            <span>Per-Call Breakdown</span>
+          </label>
+          <div class="bd-percall-count" id="teamPerCallCountWrap">
+            <label>Calls to detail:</label>
+            <input type="number" id="teamPerCallCount" min="1" value="1" onchange="syncTeamBdRows()" oninput="syncTeamBdRows()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- General panel -->
+      <div id="teamGeneralPanel">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:18px;">
+          <div class="fg">
+            <label>Reason / General Explanation</label>
+            <textarea id="teamReason" placeholder="e.g. Active call overlap, lunch coverage, Admin L10 meeting…" style="width:100%;background:var(--gray-light);border:1.5px solid transparent;border-radius:8px;padding:12px 14px;min-height:68px;resize:vertical;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;"></textarea>
+          </div>
+          <div class="fg">
+            <label>Team Notes</label>
+            <textarea id="teamNotes" placeholder="Additional team-level context or follow-up notes…" style="width:100%;background:var(--gray-light);border:1.5px solid transparent;border-radius:8px;padding:12px 14px;min-height:68px;resize:vertical;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-call panel -->
+      <div class="breakdown-section" id="teamPerCallPanel">
+        <div class="breakdown-header">
+          <div class="breakdown-header-icon"><svg width="14" height="14" fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3 7-7"/></svg></div>
+          <span class="breakdown-title">Per-Call Breakdown</span>
+        </div>
+        <div id="teamBdRows"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receptionist rows -->
+  <div id="rows-cont"></div>
+
+  <button class="add-row-btn" onclick="addRow()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+    Add Receptionist Entry
+  </button>
+
+  <!-- Global Screenshots -->
+  <div class="ss-section">
+    <div class="ss-title">General Screenshots <em>&amp; Attachments</em></div>
+    <p class="ss-sub">Drag &amp; drop, paste (Ctrl+V), or click to upload. These appear at the end of your PDF exports. Each missed call row above also has its own screenshot option.</p>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(this.files)"/>
+      <div style="margin-bottom:12px">
+        <svg width="44" height="44" fill="none" stroke="rgba(155,28,28,.4)" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      </div>
+      <p><strong>Click to browse</strong> or drag &amp; drop images here</p>
+      <span>JPG, PNG, GIF, WebP — Multiple files OK</span>
+    </div>
+    <div class="ss-grid" id="ssGrid"></div>
+  </div>
+</div>
+
+<!-- DOWNLOAD -->
+<div id="dl-area">
+  <div class="dl-header">
+    <h2>Export <em>Your Report</em></h2>
+    <p>Choose a format. PDF exports include per-call breakdown details and all screenshots.</p>
+    <div class="dl-rule"></div>
+  </div>
+  <div class="dl-grid">
+    <div class="dl-card" onclick="downloadTXT(this)">
+      <div class="dl-card-inner">
+        <div class="dl-icon"><svg width="22" height="22" fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        <div class="dl-info"><div class="dl-name">Plain Text (.txt)</div><div class="dl-desc">Full breakdown in plain text. Ideal for pasting into Teams or email.</div><span class="dl-tag">Simplest · Copy &amp; Paste</span></div>
+      </div>
+    </div>
+    <div class="dl-card" onclick="downloadPDFFormatted(this)">
+      <div class="dl-card-inner">
+        <div class="dl-icon"><svg width="22" height="22" fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><rect x="8" y="13" width="8" height="5" rx="1"/></svg></div>
+        <div class="dl-info"><div class="dl-name">PDF — Formatted (.pdf)</div><div class="dl-desc">Branded PDF with per-call table, all reasons, notes, and screenshots. Ready for HR or management review.</div><span class="dl-tag">Professional · Includes screenshots</span></div>
+      </div>
+    </div>
+    <div class="dl-card" onclick="downloadPDFPlain(this)">
+      <div class="dl-card-inner">
+        <div class="dl-icon"><svg width="22" height="22" fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg></div>
+        <div class="dl-info"><div class="dl-name">PDF — Plain (.pdf)</div><div class="dl-desc">Minimal PDF with data and screenshots. Good for archiving or system imports.</div><span class="dl-tag">Minimal · Includes screenshots</span></div>
+      </div>
+    </div>
+    <div class="dl-card" onclick="downloadExcelFormatted(this)">
+      <div class="dl-card-inner">
+        <div class="dl-icon"><svg width="22" height="22" fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></div>
+        <div class="dl-info"><div class="dl-name">Excel — Formatted (.xlsx)</div><div class="dl-desc">Summary + per-call breakdown sheets. Great for trend tracking across dates.</div><span class="dl-tag">Analytics · Trend tracking</span></div>
+      </div>
+    </div>
+    <div class="dl-card" onclick="downloadExcelPlain(this)">
+      <div class="dl-card-inner">
+        <div class="dl-icon"><svg width="22" height="22" fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg></div>
+        <div class="dl-info"><div class="dl-name">Excel — Plain (.xlsx)</div><div class="dl-desc">Raw flat data for Power BI, Google Sheets, or any custom dashboard.</div><span class="dl-tag">Raw data · Dashboard-ready</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Created by <strong>Jay Paulino</strong> &mdash; IT Systems &amp; Support Specialist &nbsp;|&nbsp; Solano Immigration Law Firm</footer>
+
+<script>
+/* ══════════ CANVAS — missed-call themed icons ══════════ */
+(function(){
+  try{
+    var cv=document.getElementById('bgc'),ctx=cv.getContext('2d'),W,H,scrollY=0;
+    function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+    resize();
+    window.addEventListener('resize',resize);
+    window.addEventListener('scroll',function(){scrollY=window.scrollY;},{passive:true});
+    function drawPhone(c,s){c.lineWidth=3;c.lineCap='round';c.lineJoin='round';c.beginPath();c.arc(-s*.22,-s*.58,s*.32,0,Math.PI*2);c.stroke();c.beginPath();c.arc(s*.22,s*.58,s*.32,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(-s*.04,-s*.3);c.bezierCurveTo(s*.55,s*.05,-s*.55,s*.0,s*.04,s*.3);c.stroke();}
+    function drawMissedPhone(c,s){drawPhone(c,s);c.lineWidth=2.8;c.beginPath();c.moveTo(s*.42,-s*.78);c.lineTo(s*.82,-s*.38);c.stroke();c.beginPath();c.moveTo(s*.82,-s*.78);c.lineTo(s*.42,-s*.38);c.stroke();}
+    function drawVoicemail(c,s){c.lineWidth=3;c.lineCap='round';c.beginPath();c.arc(-s*.38,0,s*.42,0,Math.PI*2);c.stroke();c.beginPath();c.arc(s*.38,0,s*.42,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(-s*.8,s*.42);c.lineTo(s*.8,s*.42);c.stroke();}
+    function drawClock(c,s){c.lineWidth=2.8;c.lineCap='round';c.beginPath();c.arc(0,0,s,0,Math.PI*2);c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(-s*.42,-s*.5);c.stroke();c.beginPath();c.moveTo(0,0);c.lineTo(s*.32,-s*.55);c.stroke();c.beginPath();c.arc(0,0,s*.08,0,Math.PI*2);c.fillStyle=ctx.strokeStyle;c.fill();}
+    function drawBellSlash(c,s){c.lineWidth=3;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(-s*.5,s*.2);c.lineTo(-s*.5,-s*.1);c.arc(0,-s*.1,s*.5,Math.PI,0);c.lineTo(s*.5,s*.2);c.closePath();c.stroke();c.beginPath();c.arc(0,s*.3,s*.12,0,Math.PI*2);c.stroke();c.lineWidth=2.8;c.beginPath();c.moveTo(-s*.7,-s*.7);c.lineTo(s*.7,s*.7);c.stroke();}
+    function drawPhoneArrow(c,s){drawPhone(c,s);c.lineWidth=2.8;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(s*.68,-s*.2);c.lineTo(s*.68,s*.55);c.stroke();c.beginPath();c.moveTo(s*.42,s*.32);c.lineTo(s*.68,s*.58);c.lineTo(s*.94,s*.32);c.stroke();}
+    function drawRingWaves(c,s){drawPhone(c,s);c.lineWidth=2.2;c.lineCap='round';[0.55,0.82].forEach(function(r){c.beginPath();c.arc(-s*.22,-s*.58,s*r,Math.PI*1.1,Math.PI*1.7);c.stroke();});}
+    var SCENE=[
+      {d:drawMissedPhone,fx:.04,afy:.03,s:48,pf:.55,rpp:.0014,ba:.1,op:.38},{d:drawPhone,fx:.07,afy:.09,s:42,pf:.72,rpp:-.0019,ba:-.2,op:.36},
+      {d:drawVoicemail,fx:.05,afy:.15,s:44,pf:.40,rpp:.0010,ba:.5,op:.40},{d:drawClock,fx:.08,afy:.21,s:38,pf:.82,rpp:-.0022,ba:.3,op:.35},
+      {d:drawBellSlash,fx:.05,afy:.28,s:40,pf:.60,rpp:.0016,ba:-.4,op:.37},{d:drawMissedPhone,fx:.04,afy:.35,s:46,pf:.88,rpp:.0020,ba:-.1,op:.38},
+      {d:drawPhoneArrow,fx:.06,afy:.42,s:36,pf:.55,rpp:-.0008,ba:.4,op:.35},{d:drawRingWaves,fx:.09,afy:.49,s:40,pf:.70,rpp:.0015,ba:-.3,op:.37},
+      {d:drawVoicemail,fx:.04,afy:.56,s:38,pf:.38,rpp:-.0011,ba:.6,op:.36},{d:drawPhone,fx:.07,afy:.63,s:42,pf:.65,rpp:.0018,ba:-.5,op:.37},
+      {d:drawClock,fx:.05,afy:.70,s:36,pf:.50,rpp:-.0014,ba:.2,op:.35},{d:drawBellSlash,fx:.08,afy:.77,s:40,pf:.80,rpp:.0022,ba:-.3,op:.39},
+      {d:drawMissedPhone,fx:.03,afy:.84,s:38,pf:.42,rpp:-.0016,ba:.8,op:.36},{d:drawPhoneArrow,fx:.06,afy:.91,s:36,pf:.68,rpp:.0013,ba:-.6,op:.35},
+      {d:drawPhone,fx:.97,afy:.05,s:44,pf:.65,rpp:-.0017,ba:-.5,op:.38},{d:drawMissedPhone,fx:.94,afy:.11,s:40,pf:.48,rpp:.0013,ba:.2,op:.36},
+      {d:drawVoicemail,fx:.96,afy:.18,s:42,pf:.78,rpp:-.0021,ba:.6,op:.40},{d:drawClock,fx:.93,afy:.25,s:36,pf:.35,rpp:.0011,ba:-.2,op:.35},
+      {d:drawPhoneArrow,fx:.95,afy:.32,s:40,pf:.62,rpp:-.0014,ba:.8,op:.37},{d:drawBellSlash,fx:.97,afy:.39,s:34,pf:.90,rpp:.0018,ba:-.6,op:.36},
+      {d:drawRingWaves,fx:.94,afy:.46,s:46,pf:.50,rpp:-.0010,ba:.3,op:.38},{d:drawPhone,fx:.96,afy:.53,s:36,pf:.75,rpp:.0023,ba:-.4,op:.35},
+      {d:drawMissedPhone,fx:.93,afy:.60,s:40,pf:.58,rpp:-.0016,ba:.5,op:.37},{d:drawVoicemail,fx:.97,afy:.67,s:38,pf:.82,rpp:.0012,ba:-.1,op:.36},
+      {d:drawClock,fx:.95,afy:.74,s:42,pf:.44,rpp:-.0020,ba:.7,op:.37},{d:drawBellSlash,fx:.93,afy:.81,s:36,pf:.70,rpp:.0015,ba:-.3,op:.35},
+      {d:drawMissedPhone,fx:.96,afy:.88,s:44,pf:.55,rpp:-.0018,ba:.4,op:.39},{d:drawPhone,fx:.94,afy:.95,s:38,pf:.38,rpp:.0010,ba:-.5,op:.36},
+      {d:drawRingWaves,fx:.22,afy:.04,s:36,pf:.30,rpp:.0009,ba:.1,op:.26},{d:drawVoicemail,fx:.78,afy:.04,s:36,pf:.30,rpp:-.0009,ba:-.1,op:.26},
+    ];
+    SCENE.forEach(function(it){it.vx=(Math.random()-.5)*.22;it.vy=(Math.random()-.5)*.15;it.cx=it.fx;it.cy=it.afy;});
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      var docH=Math.max(document.body.scrollHeight,H*3);
+      SCENE.forEach(function(it){
+        it.cx+=it.vx/W;it.cy+=it.vy/docH;
+        if(it.cx<-.08)it.cx+=1.16;if(it.cx>1.08)it.cx-=1.16;
+        if(it.cy<-.04)it.cy+=1.08;if(it.cy>1.04)it.cy-=1.08;
+        var sy=it.cy*docH-scrollY*it.pf;
+        if(sy<-it.s*2.5||sy>H+it.s*2.5)return;
+        ctx.save();ctx.translate(it.cx*W,sy);ctx.rotate(it.ba+scrollY*it.rpp);
+        ctx.strokeStyle='rgba(155,28,28,'+it.op+')';
+        it.d(ctx,it.s);ctx.restore();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }catch(e){console.warn('Canvas failed:',e);}
+})();
+
+/* ══════════ FORM TOGGLE ══════════ */
+var formOpen=false;
+function toggleFormCard(){
+  formOpen=!formOpen;
+  var fs=document.getElementById('fs'),btn=document.getElementById('divBtn'),card=document.getElementById('ic');
+  if(formOpen){
+    fs.classList.add('open');btn.classList.add('open');
+    setTimeout(function(){card.classList.add('revealed');fs.scrollIntoView({behavior:'smooth',block:'start'});},80);
+  }else{
+    card.classList.remove('revealed');btn.classList.remove('open');
+    setTimeout(function(){fs.classList.remove('open');},400);
+  }
+}
+function onAudChange(){document.getElementById('audCW').classList.toggle('show',document.getElementById('audSel').value==='__c');}
+function getAud(){var s=document.getElementById('audSel');return s.value==='__c'?(document.getElementById('audCust').value||'—'):(s.value||'—');}
+document.getElementById('rDate').valueAsDate=new Date();
+
+/* ══════════ DATA STORES ══════════ */
+var rowCounter=0;
+var screenshots=[];
+// per-row breakdown screenshots: key = 'row{n}_bd{i}' or 'team_bd{i}'
+var bdScreenshots={};
+
+var REC_NAMES=['Diana','David','Andrea','Karime','Adela'];
+
+/* ══════════ START REPORT ══════════ */
+function startReport(){
+  var dt=document.getElementById('rDate').value||'—';
+  var aud=getAud();
+  var team=parseInt(document.getElementById('teamMissed').value)||0;
+
+  document.getElementById('bannerTxt').innerHTML=
+    'Date: <strong>'+dt+'</strong> &nbsp;·&nbsp; Auditor: <strong>'+aud+'</strong> &nbsp;·&nbsp; Team Missed Calls: <strong>'+team+'</strong>';
+
+  document.getElementById('rows-cont').innerHTML='';
+  document.getElementById('ssGrid').innerHTML='';
+  document.getElementById('teamBdRows').innerHTML='';
+  document.getElementById('teamReason').value='';
+  document.getElementById('teamNotes').value='';
+  rowCounter=0;screenshots=[];bdScreenshots={};
+
+  document.getElementById('rp-area').style.display='block';
+  document.getElementById('dl-area').style.display='block';
+
+  // Init team breakdown mode
+  document.getElementById('teamBdRows').innerHTML='';
+  startTeamMode(team);
+
+  // Reveal DL cards
+  document.querySelectorAll('.dl-card').forEach(function(c){c.style.transition='none';c.style.opacity='0';c.style.transform='perspective(800px) rotateX(18deg) translateY(30px) scale(0.95)';});
+  setTimeout(function(){
+    document.querySelectorAll('.dl-card').forEach(function(c,i){
+      setTimeout(function(){c.style.transition='opacity .55s ease,transform .6s cubic-bezier(.22,1,.36,1)';c.style.opacity='1';c.style.transform='perspective(800px) rotateX(0) rotateY(0) translateY(0) scale(1)';},i*110);
+    });
+  },150);
+
+  setTimeout(function(){
+    document.getElementById('rp-area').scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(function(){addRow();},400);
+  },120);
+}
+
+/* ══════════ TEAM MODE LOGIC ══════════ */
+function startTeamMode(count){
+  var bar=document.getElementById('teamModeBar');
+  var genPanel=document.getElementById('teamGeneralPanel');
+  var perPanel=document.getElementById('teamPerCallPanel');
+  if(!bar)return;
+  if(count>0){
+    bar.classList.add('visible');
+    // set per-call count input to team count
+    var pcInput=document.getElementById('teamPerCallCount');
+    if(pcInput && (parseInt(pcInput.value)||0)<1) pcInput.value=count;
+    // default: general checked, per-call unchecked
+    var chkG=document.getElementById('teamChkGeneral');
+    var chkP=document.getElementById('teamChkPerCall');
+    if(genPanel) genPanel.style.display='block';
+    if(perPanel) perPanel.classList.remove('active');
+    if(chkP && document.getElementById('teamPerCallCountWrap'))
+      document.getElementById('teamPerCallCountWrap').classList.remove('show');
+  }else{
+    bar.classList.remove('visible');
+    if(genPanel) genPanel.style.display='block';
+    if(perPanel){perPanel.classList.remove('active');document.getElementById('teamBdRows').innerHTML='';}
+  }
+}
+
+function onTeamModeChange(){
+  var chkG=document.getElementById('teamChkGeneral');
+  var chkP=document.getElementById('teamChkPerCall');
+  if(!chkG||!chkP)return;
+  // At least one must stay checked
+  if(!chkG.checked && !chkP.checked){
+    // Re-check whichever was just unchecked — keep the other
+    // We can detect by which is currently false: recheck the one that was just unchecked
+    // Simple approach: always keep at least one, toggle back if both off
+    chkG.checked=true;
+  }
+  var genPanel=document.getElementById('teamGeneralPanel');
+  var perPanel=document.getElementById('teamPerCallPanel');
+  var countWrap=document.getElementById('teamPerCallCountWrap');
+  if(genPanel) genPanel.style.display=chkG.checked?'block':'none';
+  if(perPanel){
+    if(chkP.checked){perPanel.classList.add('active');syncTeamBdRows();}
+    else{perPanel.classList.remove('active');}
+  }
+  if(countWrap) countWrap.classList.toggle('show',chkP.checked);
+}
+
+function syncTeamBdRows(){
+  var count=parseInt((document.getElementById('teamPerCallCount')||{}).value)||0;
+  // Clamp to max team total
+  var teamTotal=parseInt(document.getElementById('teamMissed').value)||0;
+  if(count>teamTotal && teamTotal>0) count=teamTotal;
+  var cont=document.getElementById('teamBdRows');
+  if(!cont)return;
+  var existing=cont.querySelectorAll('.bd-row').length;
+  if(count>existing){for(var i=existing;i<count;i++){cont.appendChild(makeBdRow('team',i));}}
+  else if(count<existing){
+    var rows=cont.querySelectorAll('.bd-row');
+    for(var j=count;j<existing;j++){delete bdScreenshots['team_bd'+j];rows[j].remove();}
+  }
+}
+
+/* ══════════ ROW MODE LOGIC ══════════ */
+function onMissedCountChange(n){
+  var count=parseInt((document.getElementById('ri'+n)||{}).value)||0;
+  var bar=document.getElementById('mbar'+n);
+  var genPanel=document.getElementById('genPanel'+n);
+  var perPanel=document.getElementById('bds'+n);
+  var countWrap=document.getElementById('pcCountWrap'+n);
+  var chkG=document.getElementById('chkGen'+n);
+  var chkP=document.getElementById('chkPer'+n);
+  if(!bar)return;
+  if(count>0){
+    bar.classList.add('visible');
+    // Set per-call count default to missed count
+    var pcInput=document.getElementById('pcCount'+n);
+    if(pcInput) pcInput.value=count;
+    // Show general (default), hide per-call
+    if(genPanel) genPanel.style.display='block';
+    if(perPanel) perPanel.classList.remove('active');
+    if(chkG) chkG.checked=true;
+    if(chkP) chkP.checked=false;
+    if(countWrap) countWrap.classList.remove('show');
+    // Clear old bd rows
+    var bdr=document.getElementById('bdr'+n);
+    if(bdr) bdr.innerHTML='';
+  }else{
+    bar.classList.remove('visible');
+    if(genPanel) genPanel.style.display='block';
+    if(perPanel){perPanel.classList.remove('active');var bdr2=document.getElementById('bdr'+n);if(bdr2)bdr2.innerHTML='';}
+    if(countWrap) countWrap.classList.remove('show');
+    if(chkG) chkG.checked=true;
+    if(chkP) chkP.checked=false;
+  }
+}
+
+function onRowModeChange(n){
+  var chkG=document.getElementById('chkGen'+n);
+  var chkP=document.getElementById('chkPer'+n);
+  if(!chkG||!chkP)return;
+  // At least one must stay on
+  if(!chkG.checked && !chkP.checked) chkG.checked=true;
+  var genPanel=document.getElementById('genPanel'+n);
+  var perPanel=document.getElementById('bds'+n);
+  var countWrap=document.getElementById('pcCountWrap'+n);
+  if(genPanel) genPanel.style.display=chkG.checked?'block':'none';
+  if(perPanel){
+    if(chkP.checked){perPanel.classList.add('active');syncRowBdRows(n);}
+    else{perPanel.classList.remove('active');}
+  }
+  if(countWrap) countWrap.classList.toggle('show',chkP.checked);
+}
+
+function syncRowBdRows(n){
+  var count=parseInt((document.getElementById('pcCount'+n)||{}).value)||0;
+  var missedTotal=parseInt((document.getElementById('ri'+n)||{}).value)||0;
+  if(count>missedTotal && missedTotal>0) count=missedTotal;
+  var cont=document.getElementById('bdr'+n);
+  if(!cont)return;
+  var existing=cont.querySelectorAll('.bd-row').length;
+  if(count>existing){for(var i=existing;i<count;i++){cont.appendChild(makeBdRow('row'+n,i));}}
+  else if(count<existing){
+    var rows=cont.querySelectorAll('.bd-row');
+    for(var j=count;j<existing;j++){delete bdScreenshots['row'+n+'_bd'+j];rows[j].remove();}
+  }
+}
+
+/* ══════════ BREAKDOWN ROW BUILDER ══════════ */
+function makeBdRow(prefix,idx){
+  var div=document.createElement('div');
+  div.className='bd-row';div.id=prefix+'_bd'+idx;
+  var label=prefix==='team'?'Team Call '+(idx+1):'Call '+(idx+1);
+  div.innerHTML=
+    '<div class="bd-row-top">'+
+      '<div class="bd-call-badge">'+(idx+1)+'</div>'+
+      '<div class="bd-call-label">'+label+'</div>'+
+    '</div>'+
+    '<div class="bd-fields">'+
+      '<div>'+
+        '<label>Time of Missed Call</label>'+
+        '<input type="text" id="'+prefix+'_bdt'+idx+'" placeholder="e.g. 1:21 PM"/>'+
+      '</div>'+
+      '<div>'+
+        '<label>Reason of Missed Call</label>'+
+        '<input type="text" id="'+prefix+'_bdr'+idx+'" placeholder="e.g. Diana was at lunch, Active call overlap…"/>'+
+      '</div>'+
+    '</div>'+
+    '<div class="bd-ss-area">'+
+      '<label>Screenshot (optional)</label>'+
+      '<div class="bd-ss-strip" id="'+prefix+'_bdss'+idx+'">'+
+        '<label class="bd-ss-add">'+
+          '<input type="file" accept="image/*" onchange="handleBdFile(this,\''+prefix+'\','+idx+')"/>'+
+          '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>'+
+          'Add Screenshot'+
+        '</label>'+
+      '</div>'+
+    '</div>';
+  return div;
+}
+
+/* ══════════ BREAKDOWN SCREENSHOT HANDLER ══════════ */
+function handleBdFile(input,prefix,idx){
+  var file=input.files&&input.files[0];
+  if(!file||!file.type.startsWith('image/'))return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var key=prefix+'_bd'+idx;
+    bdScreenshots[key]=e.target.result;
+    renderBdScreenshot(prefix,idx,e.target.result);
+  };
+  reader.readAsDataURL(file);
+  // reset so same file can be re-selected
+  input.value='';
+}
+
+function renderBdScreenshot(prefix,idx,src){
+  var strip=document.getElementById(prefix+'_bdss'+idx);
+  if(!strip)return;
+  // remove existing thumb if any
+  var old=strip.querySelector('.bd-ss-thumb');if(old)old.remove();
+  var th=document.createElement('div');
+  th.className='bd-ss-thumb';
+  th.innerHTML='<img src="'+src+'"/><button class="bd-ss-rm" onclick="removeBdScreenshot(\''+prefix+'\','+idx+')">✕</button>';
+  strip.insertBefore(th,strip.firstChild);
+}
+
+function removeBdScreenshot(prefix,idx){
+  delete bdScreenshots[prefix+'_bd'+idx];
+  var strip=document.getElementById(prefix+'_bdss'+idx);
+  if(strip){var old=strip.querySelector('.bd-ss-thumb');if(old)old.remove();}
+}
+
+/* ══════════ ADD / REMOVE RECEPTIONIST ROW ══════════ */
+function addRow(){
+  rowCounter++;
+  var n=rowCounter;
+  var id='row'+n;
+  var div=document.createElement('div');
+  div.className='rec-card';div.id=id;
+
+  div.innerHTML=
+    '<div class="rec-card-head">'+
+      '<div class="rec-num">'+n+'</div>'+
+      '<div class="rec-name-lbl" id="rnl'+n+'">Receptionist '+n+'</div>'+
+      '<button class="rec-remove" onclick="removeRow(\''+id+'\')">✕ Remove</button>'+
+    '</div>'+
+    '<div class="rec-card-body">'+
+      '<div class="rec-top-grid">'+
+        '<div class="fg">'+
+          '<label>Receptionist</label>'+
+          '<select id="rs'+n+'" onchange="onRecSelChange('+n+')">'+
+            '<option value="">— Select —</option>'+
+            REC_NAMES.map(function(nm){return'<option>'+nm+'</option>';}).join('')+
+            '<option value="__c">Enter name…</option>'+
+          '</select>'+
+          '<div class="custom-inp" id="rc'+n+'"><input type="text" id="rct'+n+'" placeholder="Type name…" oninput="updateRowLabel('+n+')"/></div>'+
+        '</div>'+
+        '<div class="fg">'+
+          '<label>Individual True Missed Calls</label>'+
+          '<input type="number" id="ri'+n+'" min="0" value="0" onchange="onMissedCountChange('+n+')" oninput="onMissedCountChange('+n+')"/>'+
+        '</div>'+
+        '<div class="fg">'+
+          '<label>General Reason</label>'+
+          '<input type="text" id="rr'+n+'" placeholder="e.g. Lunch, active call, meeting…"/>'+
+        '</div>'+
+      '</div>'+
+
+      // Mode bar
+      '<div class="bd-mode-bar" id="mbar'+n+'">'+
+        '<span class="bd-mode-label">Report Type</span>'+
+        '<div class="bd-mode-opts">'+
+          '<label class="bd-mode-opt">'+
+            '<input type="checkbox" id="chkGen'+n+'" checked onchange="onRowModeChange('+n+')"/>'+
+            '<span>General Breakdown</span>'+
+          '</label>'+
+          '<label class="bd-mode-opt">'+
+            '<input type="checkbox" id="chkPer'+n+'" onchange="onRowModeChange('+n+')"/>'+
+            '<span>Per-Call Breakdown</span>'+
+          '</label>'+
+          '<div class="bd-percall-count" id="pcCountWrap'+n+'">'+
+            '<label>Calls to detail:</label>'+
+            '<input type="number" id="pcCount'+n+'" min="1" value="1" onchange="syncRowBdRows('+n+')" oninput="syncRowBdRows('+n+')"/>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+
+      // General panel
+      '<div id="genPanel'+n+'" style="margin-bottom:16px;">'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">'+
+          '<div class="nw"><label>Missed Call Note</label><textarea id="rmcn'+n+'" placeholder="Summary note about these missed calls…"></textarea></div>'+
+          '<div class="nw"><label>Notes</label><textarea id="rn'+n+'" placeholder="Additional context, follow-up, CTM status…"></textarea></div>'+
+        '</div>'+
+      '</div>'+
+
+      // Per-call panel
+      '<div class="breakdown-section" id="bds'+n+'">'+
+        '<div class="breakdown-header">'+
+          '<div class="breakdown-header-icon"><svg width="14" height="14" fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3 7-7"/></svg></div>'+
+          '<span class="breakdown-title">Per-Call Breakdown</span>'+
+        '</div>'+
+        '<div id="bdr'+n+'"></div>'+
+      '</div>'+
+    '</div>';
+
+  document.getElementById('rows-cont').appendChild(div);
+  setTimeout(function(){div.classList.add('revealed');},60);
+}
+
+function onRecSelChange(n){
+  document.getElementById('rc'+n).classList.toggle('show',document.getElementById('rs'+n).value==='__c');
+  updateRowLabel(n);
+}
+function updateRowLabel(n){
+  var sel=document.getElementById('rs'+n);
+  var lbl=document.getElementById('rnl'+n);
+  if(!sel||!lbl)return;
+  var name=sel.value==='__c'?(document.getElementById('rct'+n)||{}).value:sel.value;
+  lbl.textContent=name||'Receptionist '+n;
+}
+
+
+function removeRow(id){
+  var el=document.getElementById(id);
+  if(el){
+    // clean up breakdown screenshots
+    var n=id.replace('row','');
+    Object.keys(bdScreenshots).forEach(function(k){if(k.startsWith('row'+n+'_'))delete bdScreenshots[k];});
+    el.style.opacity='0';el.style.transform='scale(0.9)';setTimeout(function(){el.remove();},300);
+  }
+}
+
+/* ══════════ GLOBAL SCREENSHOTS ══════════ */
+var dropZone=document.getElementById('dropZone');
+dropZone.addEventListener('dragover',function(e){e.preventDefault();dropZone.classList.add('dragover');});
+dropZone.addEventListener('dragleave',function(){dropZone.classList.remove('dragover');});
+dropZone.addEventListener('drop',function(e){e.preventDefault();dropZone.classList.remove('dragover');handleFiles(e.dataTransfer.files);});
+document.addEventListener('paste',function(e){
+  var items=e.clipboardData&&e.clipboardData.items;if(!items)return;
+  var files=[];for(var i=0;i<items.length;i++){if(items[i].type.indexOf('image')!==-1)files.push(items[i].getAsFile());}
+  if(files.length)handleFiles(files);
+});
+function handleFiles(files){
+  Array.from(files).forEach(function(file){
+    if(!file.type.startsWith('image/'))return;
+    var reader=new FileReader();
+    reader.onload=function(e){screenshots.push(e.target.result);renderScreenshots();};
+    reader.readAsDataURL(file);
+  });
+}
+function renderScreenshots(){
+  var grid=document.getElementById('ssGrid');grid.innerHTML='';
+  screenshots.forEach(function(src,i){
+    var th=document.createElement('div');th.className='ss-thumb';
+    th.innerHTML='<img src="'+src+'"/><div class="ss-thumb-num">'+(i+1)+'</div><button class="ss-thumb-rm" onclick="removeScreenshot('+i+')">✕</button>';
+    grid.appendChild(th);
+  });
+}
+function removeScreenshot(i){screenshots.splice(i,1);renderScreenshots();}
+
+/* ══════════ COLLECT REPORT DATA ══════════ */
+function getReportData(){
+  var dt=document.getElementById('rDate').value||'—';
+  var aud=getAud();
+  var teamCount=parseInt(document.getElementById('teamMissed').value)||0;
+  var teamReason=(document.getElementById('teamReason')||{}).value||'';
+  var teamNotes=(document.getElementById('teamNotes')||{}).value||'';
+  var teamHasGeneral=!!(document.getElementById('teamChkGeneral')||{}).checked;
+  var teamHasPerCall=!!(document.getElementById('teamChkPerCall')||{}).checked;
+
+  // Team per-call rows (only if per-call mode on)
+  var teamBd=[];
+  if(teamHasPerCall){
+    var teamPcCount=parseInt((document.getElementById('teamPerCallCount')||{}).value)||0;
+    for(var ti=0;ti<teamPcCount;ti++){
+      var tTime=(document.getElementById('team_bdt'+ti)||{}).value||'';
+      var tReason=(document.getElementById('team_bdr'+ti)||{}).value||'';
+      var tSS=bdScreenshots['team_bd'+ti]||null;
+      teamBd.push({time:tTime,reason:tReason,screenshot:tSS});
+    }
+  }
+
+  // Receptionist rows
+  var rows=[];
+  document.querySelectorAll('.rec-card').forEach(function(card){
+    var n=card.id.replace('row','');
+    var sel=document.getElementById('rs'+n);
+    var name=sel?((sel.value==='__c')?(document.getElementById('rct'+n)||{}).value||'—':sel.value||'—'):'—';
+    var missedCount=parseInt((document.getElementById('ri'+n)||{}).value)||0;
+    var reason=(document.getElementById('rr'+n)||{}).value||'';
+    var mcNote=(document.getElementById('rmcn'+n)||{}).value||'';
+    var notes=(document.getElementById('rn'+n)||{}).value||'';
+    var hasGeneral=!!(document.getElementById('chkGen'+n)||{}).checked;
+    var hasPerCall=!!(document.getElementById('chkPer'+n)||{}).checked;
+
+    var bd=[];
+    if(hasPerCall){
+      var pcCount=parseInt((document.getElementById('pcCount'+n)||{}).value)||0;
+      for(var bi=0;bi<pcCount;bi++){
+        var bTime=(document.getElementById('row'+n+'_bdt'+bi)||{}).value||'';
+        var bReason=(document.getElementById('row'+n+'_bdr'+bi)||{}).value||'';
+        var bSS=bdScreenshots['row'+n+'_bd'+bi]||null;
+        bd.push({time:bTime,reason:bReason,screenshot:bSS});
+      }
+    }
+    rows.push({name:name,missed:missedCount,reason:reason,mcNote:mcNote,notes:notes,hasGeneral:hasGeneral,hasPerCall:hasPerCall,breakdown:bd});
+  });
+
+  // Collect all breakdown screenshots flat for PDF
+  var allBdScreenshots=[];
+  teamBd.forEach(function(b,i){if(b.screenshot)allBdScreenshots.push({label:'Team Call '+(i+1)+(b.time?' — '+b.time:''),src:b.screenshot});});
+  rows.forEach(function(r){r.breakdown.forEach(function(b,i){if(b.screenshot)allBdScreenshots.push({label:r.name+' — Call '+(i+1)+(b.time?' — '+b.time:''),src:b.screenshot});});});
+
+  return{dt:dt,aud:aud,teamCount:teamCount,teamReason:teamReason,teamNotes:teamNotes,teamHasGeneral:teamHasGeneral,teamHasPerCall:teamHasPerCall,teamBd:teamBd,rows:rows,globalScreenshots:screenshots,allBdScreenshots:allBdScreenshots};
+}
+
+/* ══════════ RESET ══════════ */
+function resetReport(){
+  if(!confirm('Start a new report? Current data will be cleared.'))return;
+  document.getElementById('rp-area').style.display='none';
+  document.getElementById('dl-area').style.display='none';
+  document.getElementById('rows-cont').innerHTML='';
+  document.getElementById('ssGrid').innerHTML='';
+  document.getElementById('teamBdRows').innerHTML='';
+  document.getElementById('teamReason').value='';
+  document.getElementById('teamNotes').value='';
+  screenshots=[];bdScreenshots={};rowCounter=0;
+  // Reset team mode
+  var tmb=document.getElementById('teamModeBar');if(tmb)tmb.classList.remove('visible');
+  var tpp=document.getElementById('teamPerCallPanel');if(tpp)tpp.classList.remove('active');
+  var tcg=document.getElementById('teamChkGeneral');if(tcg)tcg.checked=true;
+  var tpc=document.getElementById('teamChkPerCall');if(tpc)tpc.checked=false;
+  var tgp=document.getElementById('teamGeneralPanel');if(tgp)tgp.style.display='block';
+  var tcw=document.getElementById('teamPerCallCountWrap');if(tcw)tcw.classList.remove('show');
+  document.getElementById('rDate').valueAsDate=new Date();
+  document.getElementById('audSel').value='';
+  document.getElementById('teamMissed').value='0';
+  document.getElementById('audCW').classList.remove('show');
+  document.getElementById('ic').classList.remove('revealed');
+  document.getElementById('fs').classList.remove('open');
+  document.getElementById('divBtn').classList.remove('open');
+  formOpen=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══════════ DOWNLOAD ANIMATION ══════════ */
+function animateDownload(card,fn){
+  card.style.transition='transform .15s ease';card.style.transform='perspective(800px) scale(0.96) rotateX(5deg)';
+  setTimeout(function(){card.style.transition='transform .3s cubic-bezier(.34,1.56,.64,1)';card.style.transform='perspective(800px) scale(1) rotateX(0)';fn();},150);
+}
+
+/* 3D tilt + ripple on dl cards */
+document.querySelectorAll('.dl-card').forEach(function(card){
+  card.addEventListener('mousemove',function(e){
+    var r=card.getBoundingClientRect();
+    var rY=((e.clientX-r.left-r.width/2)/(r.width/2))*10,rX=-((e.clientY-r.top-r.height/2)/(r.height/2))*7;
+    card.style.transition='box-shadow .25s,border-color .25s';
+    card.style.transform='perspective(800px) rotateX('+rX+'deg) rotateY('+rY+'deg) translateZ(4px)';
+  });
+  card.addEventListener('mouseleave',function(){
+    card.style.transition='transform .4s ease,box-shadow .25s,border-color .25s';
+    card.style.transform='perspective(800px) rotateX(0) rotateY(0) translateZ(0)';
+  });
+  card.addEventListener('click',function(e){
+    var r=card.getBoundingClientRect(),rpl=document.createElement('span');
+    rpl.className='ripple';var size=Math.max(r.width,r.height)*2;
+    rpl.style.width=rpl.style.height=size+'px';
+    rpl.style.left=(e.clientX-r.left-size/2)+'px';rpl.style.top=(e.clientY-r.top-size/2)+'px';
+    card.appendChild(rpl);setTimeout(function(){rpl.remove();},700);
+  });
+});
+
+/* ══════════ HELPER: add PDF image ══════════ */
+function addPdfImage(doc,src,label,pw,ph){
+  doc.addPage();
+  try{
+    var RED=[155,28,28],WHITE=[255,255,255];
+    doc.setFillColor(...RED);doc.rect(0,0,pw,14,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...WHITE);
+    doc.text(label,14,9);
+    var fmt=src.startsWith('data:image/png')?'PNG':'JPEG';
+    var tmpImg=new Image();tmpImg.src=src;
+    var iw=tmpImg.naturalWidth||800,ih=tmpImg.naturalHeight||600,ratio=iw/ih;
+    var maxW=pw-28,maxH=ph-22,sw=maxW,sh=maxW/ratio;
+    if(sh>maxH){sh=maxH;sw=maxH*ratio;}
+    doc.addImage(src,fmt,(pw-sw)/2,18,sw,sh);
+  }catch(e){}
+}
+
+/* ══════════ TXT ══════════ */
+function downloadTXT(card){
+  animateDownload(card,function(){
+    var d=getReportData();
+    var SEP='='.repeat(50),SEP2='-'.repeat(40);
+    var txt='SOLANO IMMIGRATION LAW FIRM\nMISSED CALLS DAILY REPORT\n'+SEP+'\n';
+    txt+='Date: '+d.dt+' | Auditor: '+d.aud+' | Team Total: '+d.teamCount+'\n\n';
+    if(d.teamReason)txt+='Team Reason: '+d.teamReason+'\n';
+    if(d.teamNotes)txt+='Team Notes: '+d.teamNotes+'\n';
+    if(d.teamBd.length){
+      txt+='\nTEAM MISSED CALLS BREAKDOWN\n'+SEP2+'\n';
+      d.teamBd.forEach(function(b,i){
+        txt+='  Team Call '+(i+1)+': '+(b.time||'—')+'\n';
+        if(b.reason)txt+='    Reason: '+b.reason+'\n';
+        if(b.screenshot)txt+='    [Screenshot attached]\n';
+      });
+    }
+    txt+='\n'+SEP+'\nRECEPTIONIST BREAKDOWN\n'+SEP+'\n';
+    d.rows.forEach(function(r,i){
+      txt+='\n'+(i+1)+'. '+r.name+' — Individual Missed: '+r.missed+'\n';
+      if(r.reason)txt+='   Reason: '+r.reason+'\n';
+      if(r.breakdown.length){
+        r.breakdown.forEach(function(b,bi){
+          txt+='   Call '+(bi+1)+': '+(b.time||'—');
+          if(b.reason)txt+=' — '+b.reason;
+          if(b.screenshot)txt+=' [Screenshot]';
+          txt+='\n';
+        });
+      }
+      if(r.mcNote)txt+='   Missed Call Note: '+r.mcNote+'\n';
+      if(r.notes)txt+='   Notes: '+r.notes+'\n';
+    });
+    txt+='\n'+SEP+'\n';
+    var totalBdSS=d.allBdScreenshots.length;
+    if(totalBdSS)txt+='Per-call screenshots: '+totalBdSS+' (not included in .txt)\n';
+    if(d.globalScreenshots.length)txt+='General screenshots: '+d.globalScreenshots.length+' (not included in .txt)\n';
+    txt+='\nCreated by Jay Paulino — IT Systems & Support Specialist | Solano Immigration Law Firm\n';
+    var a=document.createElement('a');
+    a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);
+    a.download='MissedCalls_'+d.dt+'.txt';a.click();
+  });
+}
+
+/* ══════════ PDF FORMATTED ══════════ */
+function downloadPDFFormatted(card){
+  animateDownload(card,function(){
+    var jsPDF=window.jspdf.jsPDF;
+    var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'letter'});
+    var pw=215.9,ph=279.4,d=getReportData();
+    var RED=[155,28,28],WHITE=[255,255,255],DARK=[26,26,26],MUT=[130,130,130],LPINK=[253,242,242];
+    function pageHeader(){
+      doc.setFillColor(...WHITE);doc.rect(0,0,pw,ph,'F');
+      doc.setFillColor(...RED);doc.rect(0,0,pw,22,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...WHITE);
+      doc.text('SOLANO IMMIGRATION LAW FIRM',14,13);
+      doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(255,200,200);
+      doc.text('INTERNAL USE ONLY',pw-14,13,{align:'right'});
+    }
+    pageHeader();
+    doc.setFontSize(22);doc.setFont('helvetica','bold');doc.setTextColor(...DARK);
+    doc.text('MISSED CALLS DAILY REPORT',pw/2,38,{align:'center'});
+    doc.setDrawColor(...RED);doc.setLineWidth(.8);doc.line(pw/2-52,42,pw/2+52,42);
+    var y=55;
+    [['DATE',d.dt],['AUDITOR',d.aud],['TEAM MISSED CALLS',d.teamCount]].forEach(function(p,i){
+      var x=14+i*(pw-28)/3;
+      doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(...MUT);doc.text(p[0],x,y);
+      doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(...DARK);doc.text(String(p[1]),x,y+7);
+    });
+    doc.setDrawColor(200,200,200);doc.setLineWidth(.3);doc.line(14,y+14,pw-14,y+14);y+=22;
+
+    // Team section
+    if(d.teamReason||d.teamNotes||d.teamBd.length){
+      doc.setFillColor(...RED);doc.rect(14,y-2,pw-28,9,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...WHITE);
+      doc.text('TEAM MISSED CALLS DETAIL',18,y+4);y+=12;
+      if(d.teamReason){
+        var trl=doc.splitTextToSize('Reason: '+d.teamReason,pw-28);
+        doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...MUT);
+        doc.text(trl,14,y);y+=trl.length*5+2;
+      }
+      if(d.teamNotes){
+        var tnl=doc.splitTextToSize('Notes: '+d.teamNotes,pw-28);
+        doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(...MUT);
+        doc.text(tnl,14,y);y+=tnl.length*5+2;
+      }
+      d.teamBd.forEach(function(b,i){
+        if(y>ph-20){doc.addPage();pageHeader();y=30;}
+        doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...DARK);
+        doc.text('Team Call '+(i+1)+(b.time?' — '+b.time:''),18,y);
+        if(b.reason){doc.setFont('helvetica','normal');doc.setTextColor(...MUT);doc.text('Reason: '+b.reason,22,y+5);y+=5;}
+        y+=8;
+      });
+      y+=4;
+    }
+
+    // Receptionist table
+    doc.setFillColor(...RED);doc.rect(14,y-2,pw-28,9,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...WHITE);
+    doc.text('RECEPTIONIST BREAKDOWN',18,y+4);y+=12;
+    d.rows.forEach(function(r,ri){
+      if(y>ph-40){doc.addPage();pageHeader();y=30;}
+      // Row header
+      doc.setFillColor(ri%2===0?245:255,ri%2===0?242:255,ri%2===0?242:255);
+      doc.rect(14,y-4,pw-28,10,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...DARK);
+      doc.text(r.name,16,y+2);
+      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...MUT);
+      doc.text('Individual Missed: '+r.missed,pw-80,y+2);
+      y+=8;
+      if(r.reason){
+        var rrl=doc.splitTextToSize('Reason: '+r.reason,pw-28);
+        doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);
+        doc.text(rrl,16,y);y+=rrl.length*4.5+2;
+      }
+      // Per-call rows
+      if(r.breakdown.length){
+        r.breakdown.forEach(function(b,bi){
+          if(y>ph-18){doc.addPage();pageHeader();y=30;}
+          doc.setFillColor(248,248,248);doc.rect(18,y-3,pw-36,8,'F');
+          doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...RED);
+          doc.text('Call '+(bi+1)+':',20,y+2);
+          doc.setFont('helvetica','normal');doc.setTextColor(...DARK);
+          doc.text((b.time||'—'),38,y+2);
+          if(b.reason){doc.setTextColor(...MUT);doc.text(''+b.reason,70,y+2);}
+          y+=7;
+        });
+      }
+      if(r.mcNote){
+        var mcl=doc.splitTextToSize('Missed Call Note: '+r.mcNote,pw-28);
+        doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(...MUT);
+        doc.text(mcl,16,y);y+=mcl.length*4.5+2;
+      }
+      if(r.notes){
+        var nl=doc.splitTextToSize('Notes: '+r.notes,pw-28);
+        doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(...MUT);
+        doc.text(nl,16,y);y+=nl.length*4.5+2;
+      }
+      doc.setDrawColor(220,220,220);doc.setLineWidth(.25);doc.line(14,y+2,pw-14,y+2);
+      y+=6;
+    });
+
+    // Breakdown screenshots
+    d.allBdScreenshots.forEach(function(ss){addPdfImage(doc,ss.src,ss.label,pw,ph);});
+    // Global screenshots
+    d.globalScreenshots.forEach(function(src,si){addPdfImage(doc,src,'General Screenshot '+(si+1),pw,ph);});
+
+    // Footer on all pages
+    var tp=doc.getNumberOfPages();
+    for(var p=1;p<=tp;p++){
+      doc.setPage(p);
+      doc.setFillColor(...RED);doc.rect(0,ph-12,pw,12,'F');
+      doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(255,200,200);
+      doc.text('Created by Jay Paulino — IT Systems & Support Specialist | Solano Immigration Law Firm',pw/2,ph-4,{align:'center'});
+    }
+    doc.save('MissedCalls_Formatted_'+d.dt+'.pdf');
+  });
+}
+
+/* ══════════ PDF PLAIN ══════════ */
+function downloadPDFPlain(card){
+  animateDownload(card,function(){
+    var jsPDF=window.jspdf.jsPDF;
+    var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'letter'});
+    var pw=215.9,ph=279.4,d=getReportData();
+    doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('MISSED CALLS DAILY REPORT',14,18);
+    doc.setFont('helvetica','normal');doc.setFontSize(10);
+    doc.text('Date: '+d.dt+' | Auditor: '+d.aud+' | Team: '+d.teamCount,14,28);
+    doc.setDrawColor(180,180,180);doc.setLineWidth(.4);doc.line(14,32,pw-14,32);
+    var y=40;
+    if(d.teamReason){var l=doc.splitTextToSize('Team Reason: '+d.teamReason,pw-28);doc.setFontSize(9);doc.setTextColor(80,80,80);doc.text(l,14,y);y+=l.length*5+3;}
+    if(d.teamNotes){var l2=doc.splitTextToSize('Team Notes: '+d.teamNotes,pw-28);doc.setFontSize(9);doc.setTextColor(80,80,80);doc.text(l2,14,y);y+=l2.length*5+3;}
+    d.teamBd.forEach(function(b,i){
+      if(y>ph-16){doc.addPage();y=16;}
+      doc.setFontSize(9);doc.setTextColor(60,60,60);
+      doc.text('Team Call '+(i+1)+': '+(b.time||'—')+(b.reason?' — '+b.reason:''),14,y);y+=6;
+    });
+    if(y>32)y+=4;
+    doc.setDrawColor(180,180,180);doc.line(14,y,pw-14,y);y+=8;
+    d.rows.forEach(function(r){
+      if(y>ph-20){doc.addPage();y=16;}
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(30,30,30);
+      doc.text(r.name+' — Missed: '+r.missed,14,y);y+=6;
+      if(r.reason){var rl=doc.splitTextToSize('Reason: '+r.reason,pw-28);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(80,80,80);doc.text(rl,14,y);y+=rl.length*5+2;}
+      r.breakdown.forEach(function(b,bi){
+        if(y>ph-14){doc.addPage();y=16;}
+        doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(60,60,60);
+        doc.text('  Call '+(bi+1)+': '+(b.time||'—')+(b.reason?' — '+b.reason:''),14,y);y+=5;
+      });
+      if(r.mcNote){var ml=doc.splitTextToSize('Note: '+r.mcNote,pw-28);doc.setFontSize(9);doc.setFont('helvetica','italic');doc.setTextColor(100,100,100);doc.text(ml,14,y);y+=ml.length*5+2;}
+      if(r.notes){var nl=doc.splitTextToSize('Notes: '+r.notes,pw-28);doc.setFontSize(9);doc.setFont('helvetica','italic');doc.setTextColor(100,100,100);doc.text(nl,14,y);y+=nl.length*5+2;}
+      doc.setDrawColor(210,210,210);doc.setLineWidth(.3);doc.line(14,y+2,pw-14,y+2);y+=8;
+    });
+    d.allBdScreenshots.forEach(function(ss){addPdfImage(doc,ss.src,ss.label,pw,ph);});
+    d.globalScreenshots.forEach(function(src,si){addPdfImage(doc,src,'General Screenshot '+(si+1),pw,ph);});
+    doc.save('MissedCalls_Plain_'+d.dt+'.pdf');
+  });
+}
+
+/* ══════════ EXCEL FORMATTED ══════════ */
+function downloadExcelFormatted(card){
+  animateDownload(card,function(){
+    var d=getReportData(),wb=XLSX.utils.book_new();
+    // Summary
+    var sw=XLSX.utils.aoa_to_sheet([
+      ['SOLANO IMMIGRATION LAW FIRM'],['Missed Calls Daily Report'],[''],
+      ['Date',d.dt],['Auditor',d.aud],['Team Missed Calls',d.teamCount],
+      ['Team Reason',d.teamReason],['Team Notes',d.teamNotes]
+    ]);
+    sw['!cols']=[{wch:22},{wch:60}];
+    XLSX.utils.book_append_sheet(wb,sw,'Summary');
+    // Team breakdown
+    if(d.teamBd.length){
+      var tRows=[['Call #','Time','Reason']].concat(d.teamBd.map(function(b,i){return[i+1,b.time||'—',b.reason||''];}));
+      var tw=XLSX.utils.aoa_to_sheet(tRows);tw['!cols']=[{wch:8},{wch:20},{wch:60}];
+      XLSX.utils.book_append_sheet(wb,tw,'Team Breakdown');
+    }
+    // Agent breakdown
+    var agentRows=[['Receptionist','Total Missed','Reason','Call #','Time','Call Reason','Missed Call Note','Notes']];
+    d.rows.forEach(function(r){
+      if(r.breakdown.length){
+        r.breakdown.forEach(function(b,bi){
+          agentRows.push([r.name,r.missed,r.reason,bi+1,b.time||'—',b.reason||'',bi===0?r.mcNote:'',bi===0?r.notes:'']);
+        });
+      }else{
+        agentRows.push([r.name,r.missed,r.reason,'—','—','',r.mcNote,r.notes]);
+      }
+    });
+    var aw=XLSX.utils.aoa_to_sheet(agentRows);
+    aw['!cols']=[{wch:18},{wch:14},{wch:40},{wch:8},{wch:18},{wch:40},{wch:40},{wch:40}];
+    XLSX.utils.book_append_sheet(wb,aw,'Agent Detail');
+    XLSX.writeFile(wb,'MissedCalls_Formatted_'+d.dt+'.xlsx');
+  });
+}
+
+/* ══════════ EXCEL PLAIN ══════════ */
+function downloadExcelPlain(card){
+  animateDownload(card,function(){
+    var d=getReportData(),wb=XLSX.utils.book_new();
+    var data=[['date','auditor','team_total','receptionist','individual_missed','reason','call_num','call_time','call_reason','mc_note','notes']];
+    d.rows.forEach(function(r){
+      if(r.breakdown.length){
+        r.breakdown.forEach(function(b,bi){data.push([d.dt,d.aud,d.teamCount,r.name,r.missed,r.reason,bi+1,b.time||'',b.reason||'',bi===0?r.mcNote:'',bi===0?r.notes:'']);});
+      }else{
+        data.push([d.dt,d.aud,d.teamCount,r.name,r.missed,r.reason,'','','',r.mcNote,r.notes]);
+      }
+    });
+    var ws=XLSX.utils.aoa_to_sheet(data);
+    ws['!cols']=[{wch:12},{wch:16},{wch:12},{wch:16},{wch:16},{wch:36},{wch:8},{wch:16},{wch:36},{wch:36},{wch:36}];
+    XLSX.utils.book_append_sheet(wb,ws,'missed_calls');
+    XLSX.writeFile(wb,'MissedCalls_Raw_'+d.dt+'.xlsx');
+  });
+}
+</script>
+</body>
+</html>
