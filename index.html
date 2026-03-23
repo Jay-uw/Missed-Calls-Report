@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
 <style>
 :root{
   --red:#9B1C1C;--red2:#C0392B;--red3:#e74c3c;
@@ -217,6 +218,88 @@ header{position:fixed;top:0;left:0;right:0;z-index:300;background:rgba(255,255,2
 @keyframes rpl{to{transform:scale(4);opacity:0;}}
 footer{position:relative;z-index:2;text-align:center;padding:28px 40px;border-top:1px solid var(--red-border);font-size:12px;color:var(--gray);background:white;}
 footer strong{color:var(--red);}
+
+/* ── TAB NAV ── */
+.tab-nav{position:fixed;top:69px;left:0;right:0;z-index:250;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--red-border);display:flex;justify-content:center;gap:0;box-shadow:0 2px 12px rgba(155,28,28,.06);}
+.tab-btn{padding:12px 36px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;transition:color .2s,border-color .2s;margin-bottom:-1px;}
+.tab-btn.active{color:var(--red);border-bottom-color:var(--red);}
+.tab-btn:hover:not(.active){color:var(--text);}
+.tab-page{display:none;}
+.tab-page.active{display:block;}
+/* push content down to account for both header + tab nav */
+.tab-page.active .hero{padding-top:140px;}
+
+/* ── MONTHLY COMPILER ── */
+#monthly-page{padding-top:140px;}
+.mc-hero{position:relative;z-index:2;min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 40px 40px;text-align:center;}
+.mc-hero h1{font-family:'Playfair Display',serif;font-size:clamp(38px,6vw,72px);font-weight:700;line-height:1.05;color:var(--text);opacity:0;animation:fu .8s .1s ease forwards;}
+.mc-hero h1 em{font-style:italic;color:var(--red);}
+.mc-hero p{margin-top:18px;font-size:15px;font-weight:300;color:var(--muted);max-width:500px;line-height:1.75;opacity:0;animation:fu .8s .3s ease forwards;}
+.mc-hero-rule{width:48px;height:2.5px;background:var(--red);margin:24px auto 0;opacity:0;animation:fu .8s .45s ease forwards;}
+
+.mc-section{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:0 48px 80px;}
+
+/* Upload zone */
+.mc-upload-card{background:white;border:1.5px solid var(--red-border);border-radius:16px;padding:36px 40px;box-shadow:0 8px 40px var(--shadow);margin-bottom:32px;}
+.mc-upload-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:6px;}
+.mc-upload-title em{font-style:italic;color:var(--red);}
+.mc-upload-sub{font-size:12.5px;color:var(--muted);margin-bottom:22px;}
+.mc-drop{border:2px dashed var(--red-border);border-radius:12px;padding:40px 24px;text-align:center;position:relative;background:var(--gray-light);cursor:pointer;transition:background .2s,border-color .2s;}
+.mc-drop.dragover{background:var(--red-pale);border-color:var(--red);}
+.mc-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.mc-drop p{font-size:13px;color:var(--muted);line-height:1.7;}
+.mc-drop p strong{color:var(--red);}
+.mc-drop span{font-size:11px;color:#aaa;display:block;margin-top:6px;letter-spacing:.1em;text-transform:uppercase;}
+.mc-drop-icon{margin-bottom:14px;}
+
+/* File list */
+.mc-file-list{margin-top:20px;}
+.mc-file-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--gray-light);border-radius:8px;margin-bottom:7px;transition:background .15s;}
+.mc-file-item.parsed{background:#f0faf4;}
+.mc-file-item.error{background:#fff5f5;}
+.mc-file-icon{width:32px;height:32px;border-radius:6px;background:white;border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mc-file-name{flex:1;font-size:13px;color:var(--text);font-weight:500;}
+.mc-file-status{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+.mc-file-status.ok{color:#27ae60;}
+.mc-file-status.err{color:var(--red);}
+.mc-file-status.pending{color:var(--gray);}
+.mc-file-rm{background:none;border:none;color:#aaa;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;transition:color .15s,background .15s;}
+.mc-file-rm:hover{color:var(--red);background:var(--red-pale);}
+
+/* Compile button */
+.compile-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:fit-content;min-width:260px;margin:24px auto 0;padding:16px 36px;background:var(--red);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 6px 24px rgba(155,28,28,.32);}
+.compile-btn:hover{background:var(--red2);transform:translateY(-2px);}
+.compile-btn:disabled{background:#ccc;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* Preview card */
+.mc-preview{background:white;border:1.5px solid var(--red-border);border-radius:16px;padding:36px 40px;box-shadow:0 8px 40px var(--shadow);display:none;margin-bottom:32px;}
+.mc-preview.show{display:block;}
+.mc-preview-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:20px;}
+.mc-preview-title em{font-style:italic;color:var(--red);}
+
+/* Summary table */
+.mc-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:24px;}
+.mc-table th{background:var(--red);color:white;padding:9px 12px;text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;}
+.mc-table td{padding:9px 12px;border-bottom:1px solid var(--red-border);color:var(--text);}
+.mc-table tr:nth-child(even) td{background:var(--red-pale);}
+.mc-table tr:last-child td{border-bottom:none;}
+.mc-table td.num{font-weight:700;color:var(--red);text-align:center;}
+.mc-table th.num{text-align:center;}
+
+/* Stat pills */
+.mc-stats{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:28px;}
+.mc-stat-pill{flex:1;min-width:140px;background:var(--red-pale);border:1.5px solid var(--red-border);border-radius:12px;padding:16px 20px;text-align:center;}
+.mc-stat-pill .n{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--red);line-height:1;}
+.mc-stat-pill .l{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+.mc-section-label{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);font-weight:600;margin:22px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--red-border);}
+
+/* Export buttons */
+.mc-export-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:8px;}
+@media(max-width:640px){.mc-export-row{grid-template-columns:1fr;}}
+.mc-exp-btn{display:flex;align-items:center;gap:10px;padding:14px 18px;background:white;border:1.5px solid var(--red-border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .15s;text-align:left;}
+.mc-exp-btn:hover{background:var(--red-pale);border-color:rgba(155,28,28,.4);color:var(--red);transform:translateY(-1px);}
+.mc-exp-btn svg{flex-shrink:0;}
 </style>
 </head>
 <body>
@@ -230,13 +313,22 @@ footer strong{color:var(--red);}
   <div class="int-badge">Internal Use Only</div>
 </header>
 
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('daily')">Daily Report</button>
+  <button class="tab-btn" onclick="switchTab('monthly')">Monthly Compiler</button>
+</div>
+
+<!-- DAILY REPORT TAB -->
+<div class="tab-page active" id="tab-daily">
+
 <section class="hero" id="hero">
   <p class="eyebrow">Solano Immigration Law Firm &mdash; Internal Tool</p>
   <h1>Missed Calls<br/><em>Daily Report</em></h1>
   <p class="hero-desc">A detailed daily tracking tool to log, review, and document missed calls per agent — with per-call breakdowns and screenshot support.</p>
   <div class="hero-rule"></div>
   <div class="stats">
-    <div class="stat"><div class="stat-n">5</div><div class="stat-l">Receptionists</div></div>
+    <div class="stat"><div class="stat-n">6</div><div class="stat-l">Receptionists</div></div>
     <div class="stat"><div class="stat-n">Daily</div><div class="stat-l">Reporting</div></div>
     <div class="stat"><div class="stat-n">5</div><div class="stat-l">Export Formats</div></div>
   </div>
@@ -419,6 +511,72 @@ footer strong{color:var(--red);}
   </div>
 </div>
 
+</div><!-- end tab-daily -->
+
+<!-- MONTHLY COMPILER TAB -->
+<div class="tab-page" id="tab-monthly">
+<div id="monthly-page">
+
+  <div class="mc-hero">
+    <h1>Monthly <em>Report Compiler</em></h1>
+    <p>Upload all of your daily formatted PDFs — one by one or drag the entire folder. The compiler reads each report and builds a clean, organized monthly summary automatically.</p>
+    <div class="mc-hero-rule"></div>
+  </div>
+
+  <div class="mc-section">
+
+    <div class="mc-upload-card">
+      <div class="mc-upload-title">Upload Daily <em>PDF Reports</em></div>
+      <p class="mc-upload-sub">Drag &amp; drop your PDFs here, or click to browse. You can select multiple files at once or drag an entire folder.</p>
+
+      <div class="mc-drop" id="mcDrop">
+        <input type="file" id="mcFileInput" accept=".pdf" multiple onchange="mcHandleFiles(this.files)"/>
+        <div class="mc-drop-icon">
+          <svg width="48" height="48" fill="none" stroke="rgba(155,28,28,.35)" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            <path d="M12 18v-6M9 15l3-3 3 3"/>
+          </svg>
+        </div>
+        <p><strong>Click to browse</strong> or drag &amp; drop PDF files here</p>
+        <span>Daily Formatted PDFs · Multiple files or entire folder</span>
+      </div>
+
+      <div class="mc-file-list" id="mcFileList"></div>
+
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px;">
+        <button class="compile-btn" id="compileBtn" onclick="compileMonthly()" disabled>
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3 7-7M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Compile Monthly Report
+        </button>
+        <button onclick="mcClearAll()" style="background:none;border:1px solid rgba(155,28,28,.25);color:var(--red);border-radius:8px;padding:10px 18px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:background .15s;">Clear All</button>
+      </div>
+    </div>
+
+    <!-- PREVIEW + EXPORT -->
+    <div class="mc-preview" id="mcPreview">
+      <div class="mc-preview-title">Monthly <em>Report Preview</em></div>
+      <div id="mcPreviewContent"></div>
+      <div class="mc-section-label" style="margin-top:28px;">Export Monthly Report</div>
+      <div class="mc-export-row">
+        <button class="mc-exp-btn" onclick="mcDownloadPDF()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><rect x="8" y="13" width="8" height="5" rx="1"/></svg>
+          PDF — Formatted
+        </button>
+        <button class="mc-exp-btn" onclick="mcDownloadExcelFormatted()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+          Excel — Formatted
+        </button>
+        <button class="mc-exp-btn" onclick="mcDownloadExcelRaw()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+          Excel — Raw Data
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div><!-- end tab-monthly -->
+
 <footer>Created by <strong>Jay Paulino</strong> &mdash; IT Systems &amp; Support Specialist &nbsp;|&nbsp; Solano Immigration Law Firm</footer>
 
 <script>
@@ -497,7 +655,7 @@ var screenshots=[];
 // per-row breakdown screenshots: key = 'row{n}_bd{i}' or 'team_bd{i}'
 var bdScreenshots={};
 
-var REC_NAMES=['Diana','David','Andrea','Karime','Adela'];
+var REC_NAMES=['Diana','David','Andrea','Karime','Adela','Ronnie'];
 
 /* ══════════ START REPORT ══════════ */
 function startReport(){
@@ -1235,6 +1393,580 @@ function downloadExcelPlain(card){
     XLSX.utils.book_append_sheet(wb,ws,'missed_calls');
     XLSX.writeFile(wb,'MissedCalls_Raw_'+d.dt+'.xlsx');
   });
+}
+
+/* ══════════════════════════════════════════════════
+   TAB SWITCHER
+══════════════════════════════════════════════════ */
+function switchTab(which){
+  document.querySelectorAll('.tab-btn').forEach(function(b,i){
+    b.classList.toggle('active', (i===0&&which==='daily')||(i===1&&which==='monthly'));
+  });
+  document.getElementById('tab-daily').classList.toggle('active', which==='daily');
+  document.getElementById('tab-monthly').classList.toggle('active', which==='monthly');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══════════════════════════════════════════════════
+   MONTHLY COMPILER
+══════════════════════════════════════════════════ */
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc=
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+
+var mcFiles=[];      // {file, name, status, data}
+var mcCompiled=null; // compiled monthly data
+
+/* ── Drop zone ── */
+(function(){
+  var dz=document.getElementById('mcDrop');
+  if(!dz)return;
+  dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('dragover');});
+  dz.addEventListener('dragleave',function(){dz.classList.remove('dragover');});
+  dz.addEventListener('drop',function(e){
+    e.preventDefault();dz.classList.remove('dragover');
+    var files=[];
+    if(e.dataTransfer.items){
+      Array.from(e.dataTransfer.items).forEach(function(item){
+        if(item.kind==='file'){var f=item.getAsFile();if(f&&f.name.endsWith('.pdf'))files.push(f);}
+      });
+    }else{
+      Array.from(e.dataTransfer.files).forEach(function(f){if(f.name.endsWith('.pdf'))files.push(f);});
+    }
+    mcHandleFiles(files);
+  });
+})();
+
+function mcHandleFiles(files){
+  Array.from(files).forEach(function(f){
+    if(!f.name.endsWith('.pdf'))return;
+    // Avoid duplicates
+    if(mcFiles.find(function(x){return x.name===f.name;}))return;
+    var entry={file:f,name:f.name,status:'pending',data:null};
+    mcFiles.push(entry);
+    mcRenderFileList();
+    mcParsePDF(entry);
+  });
+  document.getElementById('compileBtn').disabled=mcFiles.length===0;
+  // reset file input
+  var fi=document.getElementById('mcFileInput');if(fi)fi.value='';
+}
+
+function mcRenderFileList(){
+  var list=document.getElementById('mcFileList');
+  list.innerHTML='';
+  if(mcFiles.length===0)return;
+  mcFiles.forEach(function(entry,i){
+    var div=document.createElement('div');
+    div.className='mc-file-item'+(entry.status==='ok'?' parsed':entry.status==='error'?' error':'');
+    var statusText=entry.status==='ok'?'✓ Parsed':entry.status==='error'?'✗ Error':'Parsing…';
+    var statusCls=entry.status==='ok'?'ok':entry.status==='error'?'err':'pending';
+    div.innerHTML=
+      '<div class="mc-file-icon"><svg width="16" height="16" fill="none" stroke="var(--red)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>'+
+      '<div class="mc-file-name">'+entry.name+'</div>'+
+      (entry.data&&entry.data.date?'<div style="font-size:11px;color:var(--muted);margin-right:8px;">'+entry.data.date+'</div>':'')+
+      '<div class="mc-file-status '+statusCls+'">'+statusText+'</div>'+
+      '<button class="mc-file-rm" onclick="mcRemoveFile('+i+')">✕</button>';
+    list.appendChild(div);
+  });
+  document.getElementById('compileBtn').disabled=mcFiles.length===0||mcFiles.every(function(f){return f.status==='pending';});
+}
+
+function mcRemoveFile(i){
+  mcFiles.splice(i,1);
+  mcRenderFileList();
+  if(mcFiles.length===0){mcCompiled=null;document.getElementById('mcPreview').classList.remove('show');}
+  document.getElementById('compileBtn').disabled=mcFiles.length===0;
+}
+
+function mcClearAll(){
+  mcFiles=[];mcCompiled=null;
+  mcRenderFileList();
+  document.getElementById('mcPreview').classList.remove('show');
+  document.getElementById('compileBtn').disabled=true;
+}
+
+/* ── PDF Parser ── */
+async function mcParsePDF(entry){
+  try{
+    var arrayBuffer=await entry.file.arrayBuffer();
+    var pdf=await pdfjsLib.getDocument({data:arrayBuffer}).promise;
+    var fullText='';
+    for(var p=1;p<=pdf.numPages;p++){
+      var page=await pdf.getPage(p);
+      var tc=await page.getTextContent();
+      // Sort items by y desc then x asc to reconstruct reading order
+      var items=tc.items.slice().sort(function(a,b){
+        var dy=Math.round(b.transform[5])-Math.round(a.transform[5]);
+        return dy!==0?dy:a.transform[4]-b.transform[4];
+      });
+      var lines=[],lastY=null,line=[];
+      items.forEach(function(item){
+        var y=Math.round(item.transform[5]);
+        if(lastY===null)lastY=y;
+        if(Math.abs(y-lastY)>4){lines.push(line.join(' '));line=[];}
+        line.push(item.str.trim());
+        lastY=y;
+      });
+      if(line.length)lines.push(line.join(' '));
+      fullText+=lines.filter(Boolean).join('\n')+'\n---PAGE---\n';
+    }
+    entry.data=mcParseText(fullText,entry.name);
+    entry.status=entry.data?'ok':'error';
+  }catch(e){
+    console.warn('PDF parse error:',e);
+    entry.status='error';
+  }
+  mcRenderFileList();
+}
+
+/* ── Text Parser ── */
+function mcParseText(text,filename){
+  var lines=text.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+
+  // Must be a Missed Calls report
+  var isMC=lines.some(function(l){return l.indexOf('MISSED CALLS DAILY REPORT')!==-1;});
+  if(!isMC){
+    // Try to extract date from filename like MissedCalls_Formatted_2026-03-23.pdf
+    var fnMatch=filename.match(/(\d{4}-\d{2}-\d{2})/);
+    return {date:fnMatch?fnMatch[1]:'Unknown',auditor:'—',teamTotal:0,teamReason:'',teamNotes:'',receptionist:[],_parseError:true};
+  }
+
+  var data={date:'',auditor:'',teamTotal:0,teamReason:'',teamNotes:'',receptionist:[]};
+
+  // Extract date — look for ISO date pattern in text
+  for(var i=0;i<lines.length;i++){
+    var dm=lines[i].match(/(\d{4}-\d{2}-\d{2})/);
+    if(dm){data.date=dm[1];break;}
+  }
+  // Fallback to filename
+  if(!data.date){var fm=filename.match(/(\d{4}-\d{2}-\d{2})/);if(fm)data.date=fm[1];}
+
+  // Extract meta values — they appear near DATE/AUDITOR/TEAM labels
+  for(var j=0;j<lines.length;j++){
+    var l=lines[j];
+    if(/^AUDITOR$/i.test(l) && lines[j+1]) data.auditor=lines[j+1];
+    if(/TEAM MISSED CALLS/i.test(l) && !data.teamTotal){
+      // value is likely next line or embedded
+      var nxt=lines[j+1]||'';
+      var nMatch=nxt.match(/^\d+$/);
+      if(nMatch) data.teamTotal=parseInt(nMatch[0]);
+    }
+  }
+  // Auditor often appears after "Lizbet" or similar — try pattern
+  if(!data.auditor||data.auditor==='—'){
+    for(var k=0;k<lines.length;k++){
+      if(lines[k]==='AUDITOR'&&lines[k+1]){data.auditor=lines[k+1];break;}
+    }
+  }
+
+  // Team section
+  var inTeam=false,inRec=false;
+  var currentRec=null;
+  var teamCallBuffer=null;
+
+  for(var idx=0;idx<lines.length;idx++){
+    var ln=lines[idx];
+
+    if(/TEAM MISSED CALLS DETAIL/i.test(ln)){inTeam=true;inRec=false;continue;}
+    if(/RECEPTIONIST BREAKDOWN/i.test(ln)){inTeam=false;inRec=true;continue;}
+    if(/---PAGE---/.test(ln)){continue;}
+
+    if(inTeam){
+      var rMatch=ln.match(/^Reason:\s*(.+)/i);
+      if(rMatch&&!data.teamReason)data.teamReason=rMatch[1];
+      var nMatch2=ln.match(/^Notes:\s*(.+)/i);
+      if(nMatch2&&!data.teamNotes)data.teamNotes=nMatch2[1];
+      // "Team Call N: TIME"
+      var tcMatch=ln.match(/^Team Call\s*(\d+)[:\s]*(.+)?/i);
+      if(tcMatch){
+        if(teamCallBuffer&&currentRec===null)data._lastTeamCall=teamCallBuffer;
+        teamCallBuffer={num:parseInt(tcMatch[1]),time:(tcMatch[2]||'').trim(),reason:''};
+      }
+      var trMatch=ln.match(/^Reason:\s*(.+)/i);
+      if(trMatch&&teamCallBuffer&&!teamCallBuffer.reason)teamCallBuffer.reason=trMatch[1];
+    }
+
+    if(inRec){
+      // Detect receptionist line: "NAME" followed by "Individual Missed: N"
+      // In jsPDF the name is at x=16 and missed count at x≈pw-80, same line merged as "NAME ... Individual Missed: N"
+      var recLine=ln.match(/^(.+?)\s+Individual Missed:\s*(\d+)/i);
+      if(recLine){
+        if(currentRec)data.receptionist.push(currentRec);
+        currentRec={name:recLine[1].trim(),missed:parseInt(recLine[2]),reason:'',mcNote:'',notes:'',calls:[]};
+        continue;
+      }
+      if(!currentRec)continue;
+      var rrMatch=ln.match(/^Reason:\s*(.+)/i);
+      if(rrMatch&&!currentRec.reason){currentRec.reason=rrMatch[1];continue;}
+      // "Call N: TIME — REASON" (PDF renders: "Call N:" then time then reason in same line or adjacent)
+      var callMatch=ln.match(/^Call\s*(\d+)[:\s]+(.+)/i);
+      if(callMatch){
+        var rest=callMatch[2];
+        var dashIdx=rest.indexOf(' — ');
+        var callTime=dashIdx!==-1?rest.substring(0,dashIdx).trim():rest.trim();
+        var callReason=dashIdx!==-1?rest.substring(dashIdx+3).trim():'';
+        currentRec.calls.push({num:parseInt(callMatch[1]),time:callTime,reason:callReason});
+        continue;
+      }
+      var mcnMatch=ln.match(/^Missed Call Note:\s*(.+)/i);
+      if(mcnMatch){currentRec.mcNote=mcnMatch[1];continue;}
+      var notesMatch=ln.match(/^Notes:\s*(.+)/i);
+      if(notesMatch&&!currentRec.notes){currentRec.notes=notesMatch[1];continue;}
+    }
+  }
+  if(currentRec)data.receptionist.push(currentRec);
+
+  // Fallback: extract team total from receptionist missed sums if not found
+  if(!data.teamTotal&&data.receptionist.length){
+    data.teamTotal=data.receptionist.reduce(function(s,r){return s+r.missed;},0);
+  }
+
+  return data;
+}
+
+/* ── Compile ── */
+function compileMonthly(){
+  var parsed=mcFiles.filter(function(f){return f.status==='ok'&&f.data;});
+  if(parsed.length===0){alert('No reports parsed successfully yet. Please wait or re-upload.');return;}
+
+  // Sort by date
+  parsed.sort(function(a,b){return(a.data.date||'').localeCompare(b.data.date||'');});
+
+  var days=parsed.map(function(f){return f.data;});
+
+  // Infer month label
+  var firstDate=days[0].date||'';
+  var monthLabel=firstDate?firstDate.substring(0,7):'Unknown Month';
+  var monthDisplay=monthLabel;
+  try{
+    var md=new Date(monthLabel+'-01');
+    monthDisplay=md.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  }catch(e){}
+
+  // Collect all receptionist names
+  var recNames={};
+  days.forEach(function(d){
+    d.receptionist.forEach(function(r){recNames[r.name]=true;});
+  });
+  var allRecs=Object.keys(recNames).sort();
+
+  // Per-receptionist totals
+  var recTotals={};
+  allRecs.forEach(function(n){recTotals[n]=0;});
+  var totalTeam=0;
+  var totalIndividual=0;
+  days.forEach(function(d){
+    totalTeam+=d.teamTotal||0;
+    d.receptionist.forEach(function(r){
+      recTotals[r.name]=(recTotals[r.name]||0)+r.missed;
+      totalIndividual+=r.missed;
+    });
+  });
+
+  mcCompiled={monthLabel:monthLabel,monthDisplay:monthDisplay,days:days,allRecs:allRecs,recTotals:recTotals,totalTeam:totalTeam,totalIndividual:totalIndividual,dayCount:days.length,auditor:days[0].auditor||'Lizbet Flores'};
+
+  mcRenderPreview();
+}
+
+function mcRenderPreview(){
+  var d=mcCompiled;
+  var html='';
+
+  // Stat pills
+  html+='<div class="mc-stats">';
+  html+='<div class="mc-stat-pill"><div class="n">'+d.dayCount+'</div><div class="l">Reports Compiled</div></div>';
+  html+='<div class="mc-stat-pill"><div class="n">'+d.totalTeam+'</div><div class="l">Total Team Missed</div></div>';
+  html+='<div class="mc-stat-pill"><div class="n">'+d.totalIndividual+'</div><div class="l">Individual Missed</div></div>';
+  html+='<div class="mc-stat-pill"><div class="n">'+d.allRecs.length+'</div><div class="l">Receptionists</div></div>';
+  html+='</div>';
+
+  // Per-receptionist summary
+  html+='<div class="mc-section-label">Receptionist Totals for '+d.monthDisplay+'</div>';
+  html+='<table class="mc-table"><thead><tr><th>Receptionist</th><th class="num">Total Missed</th><th class="num">Avg / Day</th></tr></thead><tbody>';
+  d.allRecs.forEach(function(n){
+    var tot=d.recTotals[n]||0;
+    var avg=(tot/d.dayCount).toFixed(1);
+    html+='<tr><td>'+n+'</td><td class="num">'+tot+'</td><td class="num">'+avg+'</td></tr>';
+  });
+  html+='<tr style="font-weight:700;"><td>TOTAL</td><td class="num">'+d.totalIndividual+'</td><td class="num">—</td></tr>';
+  html+='</tbody></table>';
+
+  // Day-by-day summary
+  html+='<div class="mc-section-label">Day-by-Day Summary</div>';
+  html+='<table class="mc-table"><thead><tr><th>Date</th><th class="num">Team</th>';
+  d.allRecs.forEach(function(n){html+='<th class="num" style="min-width:60px;">'+n.split(' ')[0]+'</th>';});
+  html+='</tr></thead><tbody>';
+  d.days.forEach(function(day){
+    html+='<tr><td>'+day.date+'</td><td class="num">'+(day.teamTotal||0)+'</td>';
+    d.allRecs.forEach(function(n){
+      var rec=day.receptionist.find(function(r){return r.name===n;});
+      html+='<td class="num">'+(rec?rec.missed:'-')+'</td>';
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+
+  document.getElementById('mcPreviewContent').innerHTML=html;
+  document.getElementById('mcPreview').classList.add('show');
+  document.getElementById('mcPreview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ── Monthly PDF Export ── */
+function mcDownloadPDF(){
+  if(!mcCompiled){alert('Please compile the report first.');return;}
+  var jsPDF=window.jspdf.jsPDF;
+  var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'letter'});
+  var pw=215.9,ph=279.4;
+  var d=mcCompiled;
+  var RED=[155,28,28],WHITE=[255,255,255],DARK=[26,26,26],MUT=[130,130,130],LPINK=[253,242,242];
+
+  function newPage(){doc.addPage();doc.setFillColor(...WHITE);doc.rect(0,0,pw,ph,'F');}
+  function pageHeader(title){
+    doc.setFillColor(...RED);doc.rect(0,0,pw,16,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...WHITE);
+    doc.text('SOLANO IMMIGRATION LAW FIRM',14,10);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(255,200,200);
+    doc.text(title,pw-14,10,{align:'right'});
+  }
+
+  // ── Cover page ──
+  doc.setFillColor(...WHITE);doc.rect(0,0,pw,ph,'F');
+  doc.setFillColor(...RED);doc.rect(0,0,pw,28,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...WHITE);
+  doc.text('SOLANO IMMIGRATION LAW FIRM',pw/2,16,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(255,200,200);
+  doc.text('INTERNAL USE ONLY',pw/2,23,{align:'center'});
+  doc.setFontSize(30);doc.setFont('helvetica','bold');doc.setTextColor(...DARK);
+  doc.text('MONTHLY',pw/2,68,{align:'center'});
+  doc.setFontSize(30);doc.setFont('helvetica','italic');doc.setTextColor(...RED);
+  doc.text('Missed Calls Report',pw/2,82,{align:'center'});
+  doc.setDrawColor(...RED);doc.setLineWidth(1);doc.line(pw/2-60,88,pw/2+60,88);
+  doc.setFont('helvetica','normal');doc.setFontSize(16);doc.setTextColor(...DARK);
+  doc.text(d.monthDisplay,pw/2,100,{align:'center'});
+  doc.setFontSize(11);doc.setTextColor(...MUT);
+  doc.text('Auditor: '+d.auditor,pw/2,112,{align:'center'});
+  doc.text('Reports compiled: '+d.dayCount+' daily reports',pw/2,120,{align:'center'});
+
+  // Summary stats box
+  var bx=30,by=138,bw=pw-60,bh=44;
+  doc.setFillColor(...LPINK);doc.rect(bx,by,bw,bh,'F');
+  doc.setDrawColor(...RED);doc.setLineWidth(.4);doc.rect(bx,by,bw,bh);
+  var stats=[['Total Team Missed',d.totalTeam],['Individual Missed',d.totalIndividual],['Receptionists',d.allRecs.length],['Days Reported',d.dayCount]];
+  stats.forEach(function(s,i){
+    var sx=bx+8+i*(bw/4);
+    doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(...RED);
+    doc.text(String(s[1]),sx+bw/8,by+22,{align:'center'});
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);
+    doc.text(s[0],sx+bw/8,by+32,{align:'center'});
+  });
+
+  // Footer on cover
+  doc.setFillColor(...RED);doc.rect(0,ph-12,pw,12,'F');
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(255,200,200);
+  doc.text('Created by Jay Paulino — IT Systems & Support Specialist | Solano Immigration Law Firm',pw/2,ph-4,{align:'center'});
+
+  // ── Page 2: Receptionist Totals ──
+  newPage();pageHeader('RECEPTIONIST MONTHLY TOTALS');
+  var y=28;
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...DARK);
+  doc.text('Receptionist Performance — '+d.monthDisplay,pw/2,y+8,{align:'center'});
+  doc.setDrawColor(...RED);doc.setLineWidth(.6);doc.line(pw/2-60,y+12,pw/2+60,y+12);y+=22;
+
+  // Table header
+  var cols2=[14,90,130,170];
+  doc.setFillColor(...RED);doc.rect(14,y,pw-28,9,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...WHITE);
+  ['Receptionist','Total Missed Calls','Avg Per Day','% of Total'].forEach(function(h,i){doc.text(h,cols2[i]+2,y+6);});
+  y+=9;
+  d.allRecs.forEach(function(n,ri){
+    if(y>ph-20){newPage();pageHeader('RECEPTIONIST MONTHLY TOTALS');y=22;}
+    var tot=d.recTotals[n]||0;
+    var avg=(tot/d.dayCount).toFixed(1);
+    var pct=d.totalIndividual>0?(tot/d.totalIndividual*100).toFixed(1)+'%':'—';
+    if(ri%2===0){doc.setFillColor(...LPINK);doc.rect(14,y,pw-28,8,'F');}
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...DARK);
+    doc.text(n,cols2[0]+2,y+5.5);
+    doc.setFont('helvetica','bold');doc.setTextColor(...RED);doc.text(String(tot),cols2[1]+2,y+5.5);
+    doc.setFont('helvetica','normal');doc.setTextColor(...MUT);
+    doc.text(avg,cols2[2]+2,y+5.5);doc.text(pct,cols2[3]+2,y+5.5);
+    doc.setDrawColor(220,220,220);doc.setLineWidth(.2);doc.line(14,y+8,pw-14,y+8);
+    y+=8;
+  });
+  // Totals row
+  y+=2;
+  doc.setFillColor(240,240,240);doc.rect(14,y,pw-28,9,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...DARK);
+  doc.text('TOTAL',cols2[0]+2,y+6);
+  doc.setTextColor(...RED);doc.text(String(d.totalIndividual),cols2[1]+2,y+6);
+
+  // ── Page 3: Day-by-Day Summary ──
+  newPage();pageHeader('DAY-BY-DAY BREAKDOWN');
+  y=28;
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...DARK);
+  doc.text('Day-by-Day Breakdown — '+d.monthDisplay,pw/2,y+8,{align:'center'});
+  doc.setDrawColor(...RED);doc.setLineWidth(.6);doc.line(pw/2-60,y+12,pw/2+60,y+12);y+=22;
+
+  // Dynamic columns based on # receptionists
+  var recCols=d.allRecs;
+  var dateColW=28, teamColW=18;
+  var recColW=Math.min(22,Math.floor((pw-28-dateColW-teamColW)/Math.max(recCols.length,1)));
+  var headers=['Date','Team'].concat(recCols.map(function(n){return n.length>6?n.substring(0,6):n;}));
+  var colXs=[14, 14+dateColW];
+  recCols.forEach(function(_,i){colXs.push(colXs[1]+teamColW+i*recColW);});
+
+  doc.setFillColor(...RED);doc.rect(14,y,pw-28,9,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...WHITE);
+  headers.forEach(function(h,i){if(colXs[i])doc.text(h,colXs[i]+1,y+6);});
+  y+=9;
+
+  d.days.forEach(function(day,di){
+    if(y>ph-20){newPage();pageHeader('DAY-BY-DAY BREAKDOWN');y=22;}
+    if(di%2===0){doc.setFillColor(...LPINK);doc.rect(14,y,pw-28,7,'F');}
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...DARK);
+    doc.text(day.date,colXs[0]+1,y+5);
+    doc.setFont('helvetica','bold');doc.setTextColor(...RED);
+    doc.text(String(day.teamTotal||0),colXs[1]+1,y+5);
+    recCols.forEach(function(n,i){
+      var rec=day.receptionist.find(function(r){return r.name===n;});
+      var val=rec?String(rec.missed):'—';
+      doc.setFont('helvetica','normal');doc.setTextColor(rec&&rec.missed>0?155:100,rec&&rec.missed>0?28:100,rec&&rec.missed>0?28:100);
+      if(colXs[2+i])doc.text(val,colXs[2+i]+1,y+5);
+    });
+    doc.setDrawColor(220,220,220);doc.setLineWidth(.2);doc.line(14,y+7,pw-14,y+7);
+    y+=7;
+  });
+
+  // ── Pages 4+: Per-Receptionist Detail ──
+  d.allRecs.forEach(function(recName){
+    newPage();pageHeader(recName.toUpperCase()+' — DETAIL');
+    y=28;
+    doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...DARK);
+    doc.text(recName+' — Missed Calls Detail',14,y+8);
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...MUT);
+    doc.text('Total: '+(d.recTotals[recName]||0)+' missed calls in '+d.monthDisplay,14,y+17);
+    doc.setDrawColor(...RED);doc.setLineWidth(.5);doc.line(14,y+21,pw-14,y+21);y+=28;
+
+    d.days.forEach(function(day){
+      var rec=day.receptionist.find(function(r){return r.name===recName;});
+      if(!rec||rec.missed===0){
+        if(y>ph-16){newPage();pageHeader(recName.toUpperCase()+' — DETAIL');y=22;}
+        doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...MUT);
+        doc.text(day.date+' — 0 missed calls',14,y);y+=7;
+        return;
+      }
+      if(y>ph-28){newPage();pageHeader(recName.toUpperCase()+' — DETAIL');y=22;}
+      // Day header
+      doc.setFillColor(...LPINK);doc.rect(14,y-3,pw-28,9,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...DARK);
+      doc.text(day.date,16,y+3);
+      doc.setFont('helvetica','bold');doc.setTextColor(...RED);
+      doc.text(rec.missed+' missed call'+(rec.missed!==1?'s':''),pw-30,y+3);
+      y+=10;
+      if(rec.reason){
+        var rl=doc.splitTextToSize('Reason: '+rec.reason,pw-28);
+        doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);
+        doc.text(rl,16,y);y+=rl.length*4.5+2;
+      }
+      rec.calls.forEach(function(c){
+        if(y>ph-14){newPage();pageHeader(recName.toUpperCase()+' — DETAIL');y=22;}
+        doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...DARK);
+        doc.text('Call '+c.num+': '+(c.time||'—')+(c.reason?' — '+c.reason:''),18,y);y+=5.5;
+      });
+      if(rec.mcNote){
+        var ml=doc.splitTextToSize('Note: '+rec.mcNote,pw-28);
+        doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(...MUT);
+        doc.text(ml,16,y);y+=ml.length*4.5+2;
+      }
+      doc.setDrawColor(220,220,220);doc.setLineWidth(.25);doc.line(14,y+1,pw-14,y+1);y+=6;
+    });
+  });
+
+  // Footer on all pages
+  var tp=doc.getNumberOfPages();
+  for(var pg=1;pg<=tp;pg++){
+    doc.setPage(pg);
+    doc.setFillColor(...RED);doc.rect(0,ph-12,pw,12,'F');
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(255,200,200);
+    doc.text('Created by Jay Paulino — IT Systems & Support Specialist | Solano Immigration Law Firm',pw/2,ph-4,{align:'center'});
+  }
+  doc.save('Monthly_Missed_Calls_'+d.monthLabel+'.pdf');
+}
+
+/* ── Monthly Excel Formatted ── */
+function mcDownloadExcelFormatted(){
+  if(!mcCompiled){alert('Please compile the report first.');return;}
+  var d=mcCompiled,wb=XLSX.utils.book_new();
+
+  // Summary sheet
+  var sumData=[
+    ['SOLANO IMMIGRATION LAW FIRM — MONTHLY MISSED CALLS REPORT'],[''],
+    ['Month',d.monthDisplay],['Auditor',d.auditor],['Days Reported',d.dayCount],
+    ['Total Team Missed Calls',d.totalTeam],['Total Individual Missed',d.totalIndividual],[''],
+    ['RECEPTIONIST TOTALS'],['Receptionist','Total Missed','Avg Per Day','% of Total']
+  ];
+  d.allRecs.forEach(function(n){
+    var tot=d.recTotals[n]||0;
+    sumData.push([n,tot,(tot/d.dayCount).toFixed(1),d.totalIndividual>0?(tot/d.totalIndividual*100).toFixed(1)+'%':'—']);
+  });
+  var sw=XLSX.utils.aoa_to_sheet(sumData);
+  sw['!cols']=[{wch:30},{wch:20},{wch:14},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,sw,'Monthly Summary');
+
+  // Day-by-day grid
+  var gridHeader=['Date','Team Total'].concat(d.allRecs);
+  var gridData=[gridHeader];
+  d.days.forEach(function(day){
+    var row=[day.date,day.teamTotal||0];
+    d.allRecs.forEach(function(n){
+      var rec=day.receptionist.find(function(r){return r.name===n;});
+      row.push(rec?rec.missed:0);
+    });
+    gridData.push(row);
+  });
+  var gw=XLSX.utils.aoa_to_sheet(gridData);
+  gw['!cols']=[{wch:14},{wch:14}].concat(d.allRecs.map(function(){return{wch:14};}));
+  XLSX.utils.book_append_sheet(wb,gw,'Day-by-Day Grid');
+
+  // Detailed data
+  var detailHeader=['Date','Auditor','Team Total','Team Reason','Receptionist','Missed','Reason','Call #','Call Time','Call Reason','Note','Notes'];
+  var detailData=[detailHeader];
+  d.days.forEach(function(day){
+    day.receptionist.forEach(function(r){
+      if(r.calls&&r.calls.length){
+        r.calls.forEach(function(c,ci){
+          detailData.push([day.date,day.auditor,day.teamTotal,ci===0?day.teamReason||'':'',r.name,r.missed,r.reason,c.num,c.time,c.reason,ci===0?r.mcNote:'',ci===0?r.notes:'']);
+        });
+      }else{
+        detailData.push([day.date,day.auditor,day.teamTotal,day.teamReason||'',r.name,r.missed,r.reason,'','','',r.mcNote,r.notes]);
+      }
+    });
+  });
+  var dw=XLSX.utils.aoa_to_sheet(detailData);
+  dw['!cols']=[{wch:12},{wch:16},{wch:12},{wch:36},{wch:16},{wch:10},{wch:36},{wch:8},{wch:16},{wch:36},{wch:36},{wch:36}];
+  XLSX.utils.book_append_sheet(wb,dw,'Full Detail');
+  XLSX.writeFile(wb,'Monthly_Formatted_'+d.monthLabel+'.xlsx');
+}
+
+/* ── Monthly Excel Raw ── */
+function mcDownloadExcelRaw(){
+  if(!mcCompiled){alert('Please compile the report first.');return;}
+  var d=mcCompiled,wb=XLSX.utils.book_new();
+  var data=[['date','auditor','team_total','receptionist','individual_missed','reason','call_num','call_time','call_reason','mc_note','notes']];
+  d.days.forEach(function(day){
+    day.receptionist.forEach(function(r){
+      if(r.calls&&r.calls.length){
+        r.calls.forEach(function(c,ci){
+          data.push([day.date,day.auditor,day.teamTotal,r.name,r.missed,r.reason,c.num,c.time,c.reason,ci===0?r.mcNote:'',ci===0?r.notes:'']);
+        });
+      }else{
+        data.push([day.date,day.auditor,day.teamTotal,r.name,r.missed,r.reason,'','','',r.mcNote,r.notes]);
+      }
+    });
+  });
+  var ws=XLSX.utils.aoa_to_sheet(data);
+  ws['!cols']=[{wch:12},{wch:16},{wch:12},{wch:16},{wch:14},{wch:36},{wch:8},{wch:16},{wch:36},{wch:36},{wch:36}];
+  XLSX.utils.book_append_sheet(wb,ws,'missed_calls_monthly');
+  XLSX.writeFile(wb,'Monthly_Raw_'+d.monthLabel+'.xlsx');
 }
 </script>
 </body>
